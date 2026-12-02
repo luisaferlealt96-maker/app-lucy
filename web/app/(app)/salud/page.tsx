@@ -1387,7 +1387,7 @@ function MobileCitasList({ citas, loading, nuevaCitaHref }: { citas: Cita[]; loa
   return (
     <>
       <div className="flex items-center justify-between mb-3">
-        <p className="text-xs text-muted-foreground">{loading ? "…" : `${total} cita${total !== 1 ? "s" : ""}`}</p>
+        <p className="text-xs text-muted-foreground">{loading ? "…" : `${porAgendar.length + proximas.length} activa${porAgendar.length + proximas.length !== 1 ? "s" : ""} · ${completadas.length} completada${completadas.length !== 1 ? "s" : ""}`}</p>
         <Link href={nuevaCitaHref} className="flex items-center gap-1 text-xs font-semibold text-primary"><Plus size={13} />Nueva cita</Link>
       </div>
       {loading ? (

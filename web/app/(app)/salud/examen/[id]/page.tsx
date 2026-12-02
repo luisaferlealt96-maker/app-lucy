@@ -480,8 +480,8 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
               {/* Fecha */}
               <PropRow
                 icon={Calendar}
-                label="Fecha"
-                value={fechaTexto}
+                label="Fecha y hora"
+                value={fechaTexto ? (horaTexto ? `${fechaTexto} · ${horaTexto}` : fechaTexto) : undefined}
                 placeholder="Sin fecha"
                 isEditing={editingField === "fecha_solicitud"}
                 onStartEdit={() => setEditingField("fecha_solicitud")}
@@ -489,11 +489,21 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
                 onCancel={() => setEditingField(null)}
                 saving={savingEdit}
               >
-                <DatePicker
-                  value={editForm.fecha_solicitud}
-                  onChange={val => setEditForm(f => ({ ...f, fecha_solicitud: val }))}
-                  className="rounded-lg border-border bg-card h-9 w-full"
-                />
+                <div className="flex flex-col gap-2">
+                  <DatePicker
+                    value={editForm.fecha_solicitud}
+                    onChange={val => setEditForm(f => ({ ...f, fecha_solicitud: val }))}
+                    className="rounded-lg border-border bg-card h-9 w-full"
+                  />
+                  <Input
+                    type="time"
+                    value={editForm.hora}
+                    onChange={e => setEditForm(f => ({ ...f, hora: e.target.value }))}
+                    className="h-9 rounded-lg border-border bg-card"
+                    onKeyDown={e => { if (e.key === "Enter") handleGuardarEdicion("fecha_solicitud"); }}
+                  />
+                  <p className="text-xs text-muted-foreground">La hora es opcional.</p>
+                </div>
               </PropRow>
 
               {/* Plazo para agendarlo (solo si aún no tiene fecha) */}
@@ -516,28 +526,6 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
                   />
                 </PropRow>
               )}
-
-              {/* Hora */}
-              <PropRow
-                icon={Clock}
-                label="Hora"
-                value={horaTexto}
-                placeholder="Sin hora"
-                isEditing={editingField === "hora"}
-                onStartEdit={() => setEditingField("hora")}
-                onSave={() => handleGuardarEdicion("hora")}
-                onCancel={() => setEditingField(null)}
-                saving={savingEdit}
-              >
-                <Input
-                  type="time"
-                  autoFocus
-                  value={editForm.hora}
-                  onChange={e => setEditForm(f => ({ ...f, hora: e.target.value }))}
-                  className="h-9 rounded-lg border-border bg-card"
-                  onKeyDown={e => { if (e.key === "Enter") handleGuardarEdicion("hora"); }}
-                />
-              </PropRow>
 
               {/* Lugar */}
               <PropRow
@@ -725,7 +713,12 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
           </div>
 
           {/* Enviar recordatorio */}
-          {examen.acompanante_id && (
+          {examen.acompanante_id && !examen.fecha_solicitud && (
+            <p className="text-xs text-muted-foreground text-center">
+              Asigna una fecha para poder enviar el recordatorio por WhatsApp.
+            </p>
+          )}
+          {examen.acompanante_id && examen.fecha_solicitud && (
             <div>
               {notificado ? (
                 <div className="w-full h-11 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold"

@@ -3,17 +3,13 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "motion/react";
 import {
-  ArrowLeft, Shield, Plus, Calendar, Clock, Check, X, Building2, Phone,
+  ArrowLeft, Shield, Plus, Calendar, Clock,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Input } from "@/components/ui/input";
-import { DatePicker } from "@/components/ui/date-picker";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { createClient } from "@/lib/supabase/client";
-import { crearNotificacion } from "@/lib/supabase/notificaciones";
-import { cn } from "@/lib/utils";
 import type { AutorizacionEPS } from "@/lib/supabase/types";
 
 /* ─── helpers ─────────────────────────────────────────────────────── */
@@ -61,19 +57,9 @@ const COLUMNS = [
 
 export default function AutorizacionesPage() {
   const router = useRouter();
+  const [tabElegida, setTabElegida] = useState<string | null>(null);
   const [items, setItems]       = useState<AutorizacionEPS[]>([]);
   const [loading, setLoading]   = useState(true);
-  const [selected, setSelected] = useState<AutorizacionEPS | null>(null);
-  const [tabElegida, setTabElegida] = useState<string | null>(null);
-  const [saving, setSaving]     = useState(false);
-  const [saved, setSaved]       = useState(false);
-  const [confirmandoEliminar, setConfirmandoEliminar] = useState(false);
-  const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
-  const [editForm, setEditForm] = useState({
-    estado: "", fecha_envio_eps: "", numero_autorizacion: "", fecha_autorizacion: "",
-    nombre_prestador: "", telefono_prestador: "", notas: "",
-  });
-
   const cargar = useCallback(async () => {
     const supabase = createClient();
     const { data } = await supabase
@@ -85,66 +71,6 @@ export default function AutorizacionesPage() {
   }, []);
 
   useEffect(() => { cargar(); }, [cargar]);
-
-  const abrirEditar = (a: AutorizacionEPS) => {
-    setSelected(a);
-    setConfirmandoEliminar(false);
-    setErrorEliminar(null);
-    setSaved(false);
-    setEditForm({
-      estado:               a.estado,
-      fecha_envio_eps:      a.fecha_envio_eps ?? "",
-      numero_autorizacion:  a.numero_autorizacion ?? "",
-      fecha_autorizacion:   a.fecha_autorizacion ?? "",
-      nombre_prestador:     a.nombre_prestador ?? "",
-      telefono_prestador:   a.telefono_prestador ?? "",
-      notas:                a.notas ?? "",
-    });
-  };
-
-  const guardar = async () => {
-    if (!selected) return;
-    setSaving(true);
-    const supabase = createClient();
-    const yaEstabaAprobada = selected.estado === "autorizada" && !!selected.numero_autorizacion;
-    await supabase.from("autorizaciones_eps").update({
-      estado:              editForm.estado,
-      fecha_envio_eps:     editForm.fecha_envio_eps     || null,
-      numero_autorizacion: editForm.numero_autorizacion || null,
-      fecha_autorizacion:  editForm.fecha_autorizacion  || null,
-      nombre_prestador:    editForm.nombre_prestador    || null,
-      telefono_prestador:  editForm.telefono_prestador  || null,
-      notas:               editForm.notas               || null,
-      updated_at:          new Date().toISOString(),
-    }).eq("id", selected.id);
-    setSaving(false);
-    setSaved(true);
-    setTimeout(() => { setSaved(false); setSelected(null); cargar(); }, 900);
-
-    if (!yaEstabaAprobada && editForm.estado === "autorizada" && editForm.numero_autorizacion.trim()) {
-      crearNotificacion({
-        tipo: "autorizacion_aprobada",
-        titulo: "Autorización EPS aprobada",
-        mensaje: `N° ${editForm.numero_autorizacion.trim()} · ${selected.descripcion}`,
-        entidad_tipo: "autorizacion",
-        entidad_id: selected.id,
-      }).catch(() => {});
-    }
-  };
-
-  const eliminar = async (id: string) => {
-    const supabase = createClient();
-    const { error } = await supabase.from("autorizaciones_eps").delete().eq("id", id);
-    if (error) {
-      console.error("Eliminar autorización:", error);
-      setConfirmandoEliminar(false);
-      setErrorEliminar("No se pudo eliminar. Inténtalo de nuevo.");
-      return;
-    }
-    setConfirmandoEliminar(false);
-    setSelected(null);
-    cargar();
-  };
 
   const grupos: Record<string, AutorizacionEPS[]> = {
     sin_gestionar: items.filter(a => a.estado === "sin_gestionar"),
@@ -215,7 +141,6 @@ export default function AutorizacionesPage() {
             <TabsContent key={col.id} value={col.id}>
               <ColumnContent
                 col={col} items={grupos[col.id]} loading={loading}
-                onEdit={abrirEditar}
               />
             </TabsContent>
           ))}
@@ -236,197 +161,11 @@ export default function AutorizacionesPage() {
                 {grupos[col.id].length}
               </span>
             </div>
-            <ColumnContent col={col} items={grupos[col.id]} loading={loading} onEdit={abrirEditar} />
+            <ColumnContent col={col} items={grupos[col.id]} loading={loading} />
           </div>
         ))}
       </div>
 
-      {/* ─── Modal de edición ─── */}
-      {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4">
-          <motion.div
-            initial={{ scale: 0.93, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            className="bg-background rounded-2xl p-6 shadow-2xl w-full max-w-md max-h-[90dvh] overflow-y-auto"
-          >
-            <div className="flex items-start justify-between mb-4">
-              <div>
-                <h3 className="font-extrabold text-base text-foreground pr-4">{selected.descripcion}</h3>
-                <p className="text-xs text-muted-foreground mt-0.5">{TIPO_LABEL[selected.tipo] ?? selected.tipo}</p>
-                <p className="text-xs text-muted-foreground">
-                  Orden: {new Date(selected.fecha_orden + "T12:00:00").toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" })}
-                  {" · "}{(() => {
-                    const d = diasRestantes(selected.fecha_orden, selected.vigencia_dias);
-                    return d > 0 ? `vence en ${d}d` : "vencida";
-                  })()}
-                </p>
-              </div>
-              <button
-                onClick={() => setSelected(null)}
-                className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-secondary transition-colors shrink-0"
-              >
-                <X size={14} />
-              </button>
-            </div>
-
-            {/* Estado */}
-            <div className="mb-4">
-              <label className="text-xs font-bold uppercase tracking-wide text-foreground block mb-2">Estado actual</label>
-              <div className="flex flex-col gap-2">
-                {[
-                  { value: "sin_gestionar", label: "Sin gestionar — aún no la envié a la EPS" },
-                  { value: "en_tramite",    label: "En trámite — ya la envié, esperando respuesta" },
-                  { value: "autorizada",   label: "Autorizada — la EPS la aprobó ✓" },
-                ].map(opt => (
-                  <button
-                    key={opt.value}
-                    onClick={() => setEditForm(f => ({ ...f, estado: opt.value }))}
-                    className="text-left rounded-xl border-2 px-3 py-2.5 text-sm transition-all"
-                    style={editForm.estado === opt.value
-                      ? { borderColor: "#C0546A", background: "#FDF2F4", color: "#C0546A", fontWeight: 700 }
-                      : { borderColor: "var(--border)", color: "var(--foreground)" }}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Fecha envío */}
-            {(editForm.estado === "en_tramite" || editForm.estado === "autorizada") && (
-              <div className="mb-4">
-                <label className="text-xs font-bold uppercase tracking-wide text-foreground block mb-1.5">Fecha en que la enviaste a la EPS</label>
-                <DatePicker
-                  value={editForm.fecha_envio_eps}
-                  onChange={val => setEditForm(f => ({ ...f, fecha_envio_eps: val }))}
-                  className="rounded-xl"
-                />
-                {editForm.fecha_envio_eps && (() => {
-                  const d = diasHabilesDesde(editForm.fecha_envio_eps);
-                  return (
-                    <p className={cn("text-xs mt-1 font-semibold", d >= 5 ? "text-amber-600" : "text-muted-foreground")}>
-                      {d >= 5 ? `⚠️ Han pasado ${d} días hábiles — la EPS debería haber respondido` : `${d} día${d !== 1 ? "s" : ""} hábil${d !== 1 ? "es" : ""} de espera`}
-                    </p>
-                  );
-                })()}
-              </div>
-            )}
-
-            {/* Número de autorización */}
-            {editForm.estado === "autorizada" && (
-              <>
-                <div className="mb-4">
-                  <label className="text-xs font-bold uppercase tracking-wide text-foreground block mb-1.5">Número de autorización</label>
-                  <Input
-                    placeholder="Ej: 2024-123456-7"
-                    value={editForm.numero_autorizacion}
-                    onChange={e => setEditForm(f => ({ ...f, numero_autorizacion: e.target.value }))}
-                    className="h-11 rounded-xl"
-                  />
-                </div>
-                <div className="mb-4">
-                  <label className="text-xs font-bold uppercase tracking-wide text-foreground block mb-1.5">Fecha de autorización</label>
-                  <DatePicker
-                    value={editForm.fecha_autorizacion}
-                    onChange={val => setEditForm(f => ({ ...f, fecha_autorizacion: val }))}
-                    className="rounded-xl"
-                  />
-                </div>
-              </>
-            )}
-
-            {/* Prestador — solo si está autorizada */}
-            {editForm.estado === "autorizada" && (
-              <>
-                <div className="mb-4">
-                  <label className="text-xs font-bold uppercase tracking-wide text-foreground block mb-1.5 flex items-center gap-1">
-                    <Building2 size={12} />Nombre del prestador (entidad autorizada)
-                  </label>
-                  <Input
-                    placeholder="Ej: Clínica del Country, Centro Médico Dávila"
-                    value={editForm.nombre_prestador}
-                    onChange={e => setEditForm(f => ({ ...f, nombre_prestador: e.target.value }))}
-                    className="h-11 rounded-xl"
-                  />
-                </div>
-                <div className="mb-4">
-                  <label className="text-xs font-bold uppercase tracking-wide text-foreground block mb-1.5 flex items-center gap-1">
-                    <Phone size={12} />Teléfono del prestador (opcional)
-                  </label>
-                  <Input
-                    type="tel"
-                    placeholder="Ej: 601 5551234"
-                    value={editForm.telefono_prestador}
-                    onChange={e => setEditForm(f => ({ ...f, telefono_prestador: e.target.value }))}
-                    className="h-11 rounded-xl"
-                  />
-                </div>
-              </>
-            )}
-
-            {/* Notas */}
-            <div className="mb-5">
-              <label className="text-xs font-bold uppercase tracking-wide text-foreground block mb-1.5">Notas</label>
-              <textarea
-                placeholder="Número de radicado, quién atendió, observaciones..."
-                value={editForm.notas}
-                onChange={e => setEditForm(f => ({ ...f, notas: e.target.value }))}
-                className="w-full rounded-xl border border-border bg-card px-3 py-2.5 text-sm resize-none outline-none focus:ring-2 focus:ring-ring"
-                rows={2}
-              />
-            </div>
-
-            {errorEliminar && (
-              <p role="alert" className="text-sm font-semibold text-center" style={{ color: "#c62828" }}>{errorEliminar}</p>
-            )}
-            {confirmandoEliminar ? (
-              <div className="rounded-xl border-2 p-3 flex flex-col gap-2" style={{ borderColor: "#c62828", background: "#FFF0F0" }}>
-                <p className="text-sm font-bold text-center" style={{ color: "#c62828" }}>¿Eliminar esta autorización?</p>
-                <p className="text-xs text-center text-muted-foreground">Esta acción no se puede deshacer.</p>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setConfirmandoEliminar(false)}
-                    className="flex-1 h-11 rounded-xl border border-border bg-card text-sm font-semibold text-muted-foreground"
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    onClick={() => eliminar(selected.id)}
-                    className="flex-1 h-11 rounded-xl text-sm font-bold text-white"
-                    style={{ background: "#c62828" }}
-                  >
-                    Sí, eliminar
-                  </button>
-                </div>
-              </div>
-            ) : (
-            <div className="flex gap-2">
-              <button
-                onClick={() => { setErrorEliminar(null); setConfirmandoEliminar(true); }}
-                className="px-3 h-11 rounded-xl border border-border text-sm font-semibold text-destructive hover:bg-destructive/10 transition-colors"
-              >
-                Eliminar
-              </button>
-              <button
-                onClick={() => setSelected(null)}
-                className="flex-1 h-11 rounded-xl border border-border text-sm font-semibold text-muted-foreground"
-              >
-                Cancelar
-              </button>
-              <button
-                onClick={guardar}
-                disabled={saving || saved}
-                className="flex-1 h-11 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-2 disabled:opacity-60 transition-all"
-                style={{ background: saved ? "#22c55e" : "#C0546A" }}
-              >
-                {saved ? <><Check size={15} /> Guardado</> : saving ? "Guardando…" : <><Check size={15} /> Guardar</>}
-              </button>
-            </div>
-            )}
-          </motion.div>
-        </div>
-      )}
     </div>
   );
 }
@@ -434,12 +173,11 @@ export default function AutorizacionesPage() {
 /* ─── Column content ─────────────────────────────────────────────── */
 
 function ColumnContent({
-  col, items, loading, onEdit,
+  col, items, loading,
 }: {
   col: typeof COLUMNS[number];
   items: AutorizacionEPS[];
   loading: boolean;
-  onEdit: (a: AutorizacionEPS) => void;
 }) {
   if (loading) {
     return (
@@ -464,7 +202,7 @@ function ColumnContent({
   return (
     <div className="flex flex-col gap-3">
       {items.map((a, i) => (
-        <AutorizacionCard key={a.id} a={a} index={i} onEdit={onEdit} />
+        <AutorizacionCard key={a.id} a={a} index={i} />
       ))}
     </div>
   );
@@ -472,8 +210,8 @@ function ColumnContent({
 
 /* ─── Card ───────────────────────────────────────────────────────── */
 
-function AutorizacionCard({ a, index, onEdit }: {
-  a: AutorizacionEPS; index: number; onEdit: (a: AutorizacionEPS) => void;
+function AutorizacionCard({ a, index }: {
+  a: AutorizacionEPS; index: number;
 }) {
   const dias = diasRestantes(a.fecha_orden, a.vigencia_dias);
   const sem  = semaforo(dias);
@@ -481,7 +219,7 @@ function AutorizacionCard({ a, index, onEdit }: {
 
   return (
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05 }}>
-      <button onClick={() => onEdit(a)} className="w-full text-left">
+      <Link href={`/salud/autorizacion/${a.id}`} className="block w-full text-left">
         <div
           className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden hover:shadow-md transition-all active:scale-[0.98]"
           style={{ borderLeft: `3px solid ${sem.color}` }}
@@ -532,7 +270,7 @@ function AutorizacionCard({ a, index, onEdit }: {
             )}
           </div>
         </div>
-      </button>
+      </Link>
     </motion.div>
   );
 }
