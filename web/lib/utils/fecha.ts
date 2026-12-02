@@ -1,3 +1,34 @@
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Fecha local "YYYY-MM-DD" (no UTC: evita que una cita de la noche salte al día siguiente). */
+export function fechaLocal(d: Date = new Date()): string {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** Hora local "HH:MM". */
+export function horaLocal(d: Date): string {
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/**
+ * Une fecha y hora para guardar `fecha_hora`.
+ * - fecha + hora → ese momento
+ * - solo fecha → conserva la hora que ya tenía la cita (o 09:00 si no tenía)
+ * - sin fecha → conserva la fecha que ya tenía y cambia solo la hora; si no había, null
+ */
+export function combinarFechaHora(
+  fecha: string,
+  hora: string,
+  actualIso?: string | null,
+): string | null {
+  const actual = actualIso ? new Date(actualIso) : null;
+  const f = fecha || (actual ? fechaLocal(actual) : "");
+  if (!f) return null;
+  const h = hora || (actual ? horaLocal(actual) : "09:00");
+  const d = new Date(`${f}T${h}`);
+  return isNaN(d.getTime()) ? null : d.toISOString();
+}
+
 export function formatFechaHora(iso: string) {
   const d = new Date(iso);
   const fecha = d.toLocaleDateString("es-CO", {

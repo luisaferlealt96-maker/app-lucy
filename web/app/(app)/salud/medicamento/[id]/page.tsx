@@ -18,6 +18,7 @@ import { estadoLimite } from "@/lib/utils/limite";
 import { NotasSeguimiento } from "@/components/ui/notas-seguimiento";
 import type { Medicamento, EntregaMedicamento } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
+import { fechaLocal } from "@/lib/utils/fecha";
 
 function formatFechaCorta(fecha: string | null) {
   if (!fecha) return "Sin fecha";
@@ -131,7 +132,7 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
 
   const marcarEntrega = async (entregaId: string) => {
     const supabase = createClient();
-    const hoy = new Date().toISOString().split("T")[0];
+    const hoy = fechaLocal();
     await supabase.from("entregas_medicamento")
       .update({ estado: "reclamada", fecha_reclamada: hoy })
       .eq("id", entregaId);

@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { MiembroFamilia, Cita, Medicamento, Examen } from "@/lib/supabase/types";
+import { fechaLocal } from "@/lib/utils/fecha";
 
 export function calcularEdad(fechaNacimiento: string | null): number | null {
   if (!fechaNacimiento) return null;
@@ -143,7 +144,7 @@ export function useAbuelaData() {
 
   const marcarEntregaReclamada = useCallback(async (entregaId: string) => {
     const supabase = createClient();
-    const hoy = new Date().toISOString().split("T")[0];
+    const hoy = fechaLocal();
     await supabase
       .from("entregas_medicamento")
       .update({ estado: "reclamada", fecha_reclamada: hoy })

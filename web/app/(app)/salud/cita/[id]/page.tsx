@@ -18,7 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { createClient } from "@/lib/supabase/client";
 import { crearNotificacion } from "@/lib/supabase/notificaciones";
 import { uploadArchivoCita, getUrlDocumento, deleteDocumento } from "@/lib/supabase/storage";
-import { formatFechaHora } from "@/lib/utils/fecha";
+import { formatFechaHora, fechaLocal, horaLocal, combinarFechaHora } from "@/lib/utils/fecha";
 import { estadoLimite } from "@/lib/utils/limite";
 import { NotasSeguimiento } from "@/components/ui/notas-seguimiento";
 import type { Cita, MiembroFamilia, AutorizacionEPS } from "@/lib/supabase/types";
@@ -74,6 +74,7 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
   });
   const [savingEdit, setSavingEdit] = useState(false);
   const [savedEdit, setSavedEdit] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [otraEsp, setOtraEsp] = useState(false);
 
   // ClickUp-style state
@@ -114,8 +115,8 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
         nombre: data.nombre ?? "",
         especialidad: data.especialidad ?? "",
         medico: data.medico ?? "",
-        fecha: fh ? fh.toISOString().split("T")[0] : "",
-        hora: fh ? fh.toTimeString().slice(0, 5) : "",
+        fecha: fh ? fechaLocal(fh) : "",
+        hora: fh ? horaLocal(fh) : "",
         lugar: data.lugar ?? "",
         lugar_detalle: data.lugar_detalle ?? "",
         nombre_prestador: data.nombre_prestador ?? "",
@@ -244,14 +245,38 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
     }).catch(() => {});
   };
 
+  const mostrarError = (msg: string) => {
+    setErrorMsg(msg);
+    setTimeout(() => setErrorMsg(null), 6000);
+  };
+
   // fieldChanged is passed to decide whether to send WA notification
   const handleGuardarEdicion = async (fieldChanged?: string) => {
     if (!cita || !editForm.especialidad.trim()) return;
+
+    // Fecha y hora se pueden guardar por separado. La hora sola no tiene sentido sin una fecha.
+    const borrandoFecha = fieldChanged === "fecha" && !editForm.fecha;
+    let fechaHoraIso: string | null = cita.fecha_hora ?? null;
+    if (borrandoFecha) {
+      fechaHoraIso = null;
+    } else if (fieldChanged === "fecha" || fieldChanged === "hora") {
+      if (!editForm.fecha && !cita.fecha_hora) {
+        mostrarError("Primero elige la fecha de la cita y luego la hora.");
+        return;
+      }
+      fechaHoraIso = combinarFechaHora(editForm.fecha, editForm.hora, cita.fecha_hora);
+    }
+    const tieneFecha = !!fechaHoraIso;
+    const fechaCambio = fechaHoraIso !== (cita.fecha_hora ?? null);
+
     setSavingEdit(true);
     const supabase = createClient();
-    const tieneFechaCompleta = editForm.fecha && editForm.hora;
     const estadoAntes = cita.estado;
-    await supabase.from("citas").update({
+    const nuevoEstado =
+      tieneFecha && estadoAntes === "por_agendar" ? "pendiente"
+      : !tieneFecha && estadoAntes === "pendiente" ? "por_agendar"
+      : estadoAntes;
+    const { error } = await supabase.from("citas").update({
       nombre: editForm.nombre.trim() || null,
       especialidad: editForm.especialidad.trim(),
       medico: editForm.medico.trim() || null,
@@ -259,23 +284,27 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
       lugar_detalle: editForm.lugar_detalle.trim() || null,
       nombre_prestador: editForm.nombre_prestador.trim() || null,
       telefono_prestador: editForm.telefono_prestador.trim() || null,
-      fecha_hora: tieneFechaCompleta
-        ? new Date(`${editForm.fecha}T${editForm.hora}`).toISOString()
-        : null,
+      fecha_hora: fechaHoraIso,
       acompanante_id: editForm.acompanante_id || null,
       fecha_limite: editForm.fecha_limite || null,
-      estado: tieneFechaCompleta && cita.estado === "por_agendar" ? "pendiente" : cita.estado,
-      recordatorio_enviado: tieneFechaCompleta ? false : undefined,
+      estado: nuevoEstado,
+      ...(fechaCambio && tieneFecha ? { recordatorio_enviado: false } : {}),
     }).eq("id", id);
     setSavingEdit(false);
+
+    if (error) {
+      console.error("Guardar cita:", error);
+      mostrarError("No se pudo guardar el cambio. Revisa tu conexión e inténtalo de nuevo.");
+      return;
+    }
+
     setSavedEdit(true);
     setEditingField(null);
     await cargar();
     setTimeout(() => setSavedEdit(false), 2000);
 
-    // Only notify via WA when date or time is explicitly changed
-    const dateChanged = fieldChanged === "fecha" || fieldChanged === "hora";
-    if (tieneFechaCompleta && dateChanged && (estadoAntes === "por_agendar" || estadoAntes === "pendiente")) {
+    // Solo avisa por WhatsApp si la fecha u hora realmente cambió
+    if (tieneFecha && fechaCambio && (estadoAntes === "por_agendar" || estadoAntes === "pendiente")) {
       createClient().functions.invoke("notificar-citas", { body: { tipo: "manual", cita_id: id } })
         .catch((e) => console.error("WA nueva cita agendada:", e));
     }
@@ -284,7 +313,12 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
   const handleCambiarEstado = async (nuevoEstado: string) => {
     setShowEstadoMenu(false);
     const supabase = createClient();
-    await supabase.from("citas").update({ estado: nuevoEstado }).eq("id", id);
+    const { error } = await supabase.from("citas").update({ estado: nuevoEstado }).eq("id", id);
+    if (error) {
+      console.error("Cambiar estado:", error);
+      mostrarError("No se pudo cambiar el estado. Inténtalo de nuevo.");
+      return;
+    }
     setCita(c => c ? { ...c, estado: nuevoEstado as Cita["estado"] } : c);
   };
 
@@ -292,7 +326,7 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
     if (!cita || !addAuthForm.numero.trim()) return;
     setSavingAuth(true);
     const supabase = createClient();
-    const hoy = new Date().toISOString().split("T")[0];
+    const hoy = fechaLocal();
     const { data: nuevaAuth } = await supabase.from("autorizaciones_eps").insert({
       paciente_id: cita.paciente_id,
       descripcion: cita.nombre ?? cita.especialidad,
@@ -433,6 +467,19 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
             </div>
 
             <AnimatePresence>
+              {errorMsg && (
+                <motion.div
+                  role="alert"
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  className="fixed top-16 left-1/2 -translate-x-1/2 z-40 max-w-[92vw] rounded-xl px-4 py-2.5 flex items-center gap-2 shadow-lg"
+                  style={{ background: "#FFF0F0" }}
+                >
+                  <X size={14} color="#c62828" strokeWidth={2.5} className="shrink-0" />
+                  <p className="text-sm font-semibold" style={{ color: "#c62828" }}>{errorMsg}</p>
+                </motion.div>
+              )}
               {savedEdit && (
                 <motion.div
                   initial={{ opacity: 0, y: -8 }}

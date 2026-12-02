@@ -21,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useAbuelaData, useMiembros, calcularEdad } from "@/hooks/useSalud";
-import { formatFechaHora } from "@/lib/utils/fecha";
+import { formatFechaHora, fechaLocal, combinarFechaHora } from "@/lib/utils/fecha";
 import { createClient } from "@/lib/supabase/client";
 import { LimiteBadge } from "@/components/ui/limite-badge";
 import { cn } from "@/lib/utils";
@@ -568,6 +568,13 @@ function KanbanBoardView({
   const [activeId, setActiveId] = useState<string | null>(null);
   const [pendingMove, setPendingMove] = useState<PendingMove | null>(null);
   const [pendingDate, setPendingDate] = useState("");
+  const [confirmDesagendar, setConfirmDesagendar] = useState<string | null>(null);
+  const [moveError, setMoveError] = useState<string | null>(null);
+
+  const avisarError = useCallback((msg: string) => {
+    setMoveError(msg);
+    setTimeout(() => setMoveError(null), 6000);
+  }, []);
 
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
@@ -589,18 +596,32 @@ function KanbanBoardView({
     const supabase = createClient();
 
     if (type === "cita") {
+      const citaMovida = citas.find(c => c.id === itemId);
       if (toCol === "citas-por_agendar") {
-        await supabase.from("citas").update({ estado: "por_agendar", fecha_hora: null }).eq("id", itemId);
+        // Quitar la fecha es destructivo: si ya tenía, se pide confirmación
+        if (citaMovida?.fecha_hora) {
+          setConfirmDesagendar(itemId);
+          return;
+        }
+        const { error } = await supabase.from("citas").update({ estado: "por_agendar", fecha_hora: null }).eq("id", itemId);
+        if (error) { console.error(error); avisarError("No se pudo mover la cita. Inténtalo de nuevo."); return; }
         refresh();
         return;
       }
       if (toCol === "citas-proximas") {
-        await supabase.from("citas").update({ estado: "pendiente" }).eq("id", itemId);
+        // Una cita "próxima" sin fecha no tiene sentido: se pide la fecha primero
+        if (!citaMovida?.fecha_hora) {
+          setPendingMove({ type: "cita", id: itemId, targetCol: toCol });
+          return;
+        }
+        const { error } = await supabase.from("citas").update({ estado: "pendiente" }).eq("id", itemId);
+        if (error) { console.error(error); avisarError("No se pudo mover la cita. Inténtalo de nuevo."); return; }
         refresh();
         return;
       }
       if (toCol === "citas-completadas") {
-        await supabase.from("citas").update({ estado: "completada" }).eq("id", itemId);
+        const { error } = await supabase.from("citas").update({ estado: "completada" }).eq("id", itemId);
+        if (error) { console.error(error); avisarError("No se pudo mover la cita. Inténtalo de nuevo."); return; }
         refresh();
         return;
       }
@@ -608,12 +629,12 @@ function KanbanBoardView({
 
     if (type === "examen") {
       if (toCol === "ex-programados") {
-        await supabase.from("examenes").update({ fecha_solicitud: new Date().toISOString().split("T")[0] }).eq("id", itemId);
+        await supabase.from("examenes").update({ fecha_solicitud: fechaLocal() }).eq("id", itemId);
         refresh();
         return;
       }
       if (toCol === "ex-realizado") {
-        const hoy = new Date().toISOString().split("T")[0];
+        const hoy = fechaLocal();
         await supabase.from("examenes").update({ estado: "listo", fecha_realizacion: hoy }).eq("id", itemId);
         refresh();
         return;
@@ -654,7 +675,7 @@ function KanbanBoardView({
       if (toCol === "auth-en_tramite") {
         await supabase.from("autorizaciones_eps").update({
           estado: "en_tramite",
-          fecha_envio_eps: new Date().toISOString().split("T")[0],
+          fecha_envio_eps: fechaLocal(),
         }).eq("id", itemId);
         await refreshAuth();
         return;
@@ -662,22 +683,34 @@ function KanbanBoardView({
       if (toCol === "auth-autorizada") {
         await supabase.from("autorizaciones_eps").update({
           estado: "autorizada",
-          fecha_autorizacion: new Date().toISOString().split("T")[0],
+          fecha_autorizacion: fechaLocal(),
         }).eq("id", itemId);
         await refreshAuth();
         return;
       }
     }
-  }, [refresh, setAutorizaciones]);
+  }, [refresh, setAutorizaciones, citas, avisarError]);
+
+  const confirmDesagendarCita = async () => {
+    if (!confirmDesagendar) return;
+    const id = confirmDesagendar;
+    setConfirmDesagendar(null);
+    const supabase = createClient();
+    const { error } = await supabase.from("citas").update({ estado: "por_agendar", fecha_hora: null }).eq("id", id);
+    if (error) { console.error(error); avisarError("No se pudo quitar la fecha. Inténtalo de nuevo."); return; }
+    refresh();
+  };
 
   const confirmMove = async () => {
     if (!pendingMove || !pendingDate) return;
     const supabase = createClient();
     if (pendingMove.type === "cita") {
-      await supabase.from("citas").update({
+      const { error } = await supabase.from("citas").update({
         estado: "pendiente",
-        fecha_hora: new Date(pendingDate + "T09:00:00").toISOString(),
+        fecha_hora: combinarFechaHora(pendingDate, "", null),
+        recordatorio_enviado: false,
       }).eq("id", pendingMove.id);
+      if (error) { console.error(error); avisarError("No se pudo guardar la fecha. Inténtalo de nuevo."); return; }
       refresh();
     } else if (pendingMove.type === "examen") {
       await supabase.from("examenes").update({
@@ -972,6 +1005,39 @@ function KanbanBoardView({
           </div>
         ) : null}
       </DragOverlay>
+
+      {moveError && (
+        <div role="alert" className="fixed top-16 left-1/2 -translate-x-1/2 z-[60] max-w-[92vw] rounded-xl px-4 py-2.5 shadow-lg" style={{ background: "#FFF0F0" }}>
+          <p className="text-sm font-semibold" style={{ color: "#c62828" }}>{moveError}</p>
+        </div>
+      )}
+
+      {/* Confirmar quitar la fecha de una cita */}
+      {confirmDesagendar && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4">
+          <div className="bg-white rounded-2xl p-6 shadow-2xl w-80 max-w-full">
+            <h3 className="font-bold text-base text-foreground mb-1">¿Quitar la fecha de la cita?</h3>
+            <p className="text-sm text-muted-foreground mb-4">
+              La cita volverá a &quot;Por agendar&quot; y se borrará su fecha y hora.
+            </p>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setConfirmDesagendar(null)}
+                className="flex-1 h-11 rounded-xl border border-border text-sm font-semibold text-muted-foreground hover:bg-gray-50 transition-colors"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={confirmDesagendarCita}
+                className="flex-1 h-11 rounded-xl text-sm font-semibold text-white"
+                style={{ background: "#C0546A" }}
+              >
+                Sí, quitar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Date picker modal */}
       {pendingMove && (
@@ -1678,7 +1744,7 @@ function descargarSemanaImagen(weekDays: Date[], eventMap: Map<string, CalEvent[
   ctx.fillText("App Lucy · app-lucy-family.vercel.app", W - 16, H - 8);
 
   const link = document.createElement("a");
-  link.download = `lucy-semana-${weekDays[0].toISOString().slice(0,10)}.png`;
+  link.download = `lucy-semana-${fechaLocal(weekDays[0])}.png`;
   link.href = canvas.toDataURL("image/png");
   link.click();
 }

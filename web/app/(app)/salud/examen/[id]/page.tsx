@@ -22,6 +22,7 @@ import { NotasSeguimiento } from "@/components/ui/notas-seguimiento";
 import type { Examen, AutorizacionEPS, MiembroFamilia } from "@/lib/supabase/types";
 import { useMiembros } from "@/hooks/useSalud";
 import { cn } from "@/lib/utils";
+import { fechaLocal } from "@/lib/utils/fecha";
 
 const TIPO_LABEL: Record<string, string> = {
   laboratorio: "Laboratorio",
@@ -150,7 +151,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
     setShowEstadoMenu(false);
     if (!examen) return;
     const supabase = createClient();
-    const hoy = new Date().toISOString().split("T")[0];
+    const hoy = fechaLocal();
     const updates: Record<string, string | null> = { estado };
     if (estado === "listo" && !examen.fecha_realizacion) updates.fecha_realizacion = hoy;
     if (estado !== "listo") updates.fecha_realizacion = null;
@@ -219,7 +220,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
     if (!examen || !addAuthForm.numero.trim()) return;
     setSavingAuth(true);
     const supabase = createClient();
-    const hoy = new Date().toISOString().split("T")[0];
+    const hoy = fechaLocal();
     const { data: nuevaAuth } = await supabase.from("autorizaciones_eps").insert({
       paciente_id: examen.paciente_id,
       descripcion: examen.nombre,

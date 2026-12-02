@@ -67,6 +67,7 @@ function NuevaCitaContent() {
   const [archivoOrden, setArchivoOrden] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const notasMode = useRef<"texto" | "voz">("texto");
   const [otraEsp, setOtraEsp] = useState(false);
 
@@ -97,6 +98,7 @@ function NuevaCitaContent() {
     if (!form.paciente_id || !form.especialidad) return;
     if (tieneFecha && (!form.fecha || !form.hora || !form.lugar)) return;
     setSaving(true);
+    setSaveError(null);
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
     const userId = user?.id ?? null;
@@ -116,7 +118,7 @@ function NuevaCitaContent() {
       }
     }
 
-    const { data: inserted } = await supabase.from("citas").insert({
+    const { data: inserted, error: insertError } = await supabase.from("citas").insert({
       paciente_id: form.paciente_id,
       acompanante_id: form.acompanante_id || null,
       nombre: form.nombre || null,
@@ -133,6 +135,13 @@ function NuevaCitaContent() {
       estado: tieneFecha ? "pendiente" : "por_agendar",
       created_by: userId,
     }).select("id").single();
+
+    if (insertError || !inserted?.id) {
+      console.error("Crear cita:", insertError);
+      setSaving(false);
+      setSaveError("No se pudo guardar la cita. Revisa tu conexión e inténtalo de nuevo.");
+      return;
+    }
 
     if (inserted?.id && archivoOrden) {
       const path = await uploadArchivoCita(archivoOrden, inserted.id);
@@ -178,6 +187,13 @@ function NuevaCitaContent() {
   const acompanantes = miembros.filter(m => m.id !== form.paciente_id);
   const valido = form.paciente_id && form.especialidad &&
     (tieneFecha ? (form.fecha && form.hora && form.lugar) : true);
+  const faltantes = [
+    !form.paciente_id && "paciente",
+    !form.especialidad && "especialidad",
+    tieneFecha && !form.fecha && "fecha",
+    tieneFecha && !form.hora && "hora",
+    tieneFecha && !form.lugar && "lugar",
+  ].filter(Boolean) as string[];
   const mapsUrl = form.lugar
     ? `https://maps.google.com/?q=${encodeURIComponent(form.lugar)}`
     : null;
@@ -584,6 +600,16 @@ function NuevaCitaContent() {
             <><Clock size={18} /> Guardar como pendiente</>
           )}
         </button>
+        {saveError && (
+          <p role="alert" className="text-sm font-semibold text-center" style={{ color: "#c62828" }}>
+            {saveError}
+          </p>
+        )}
+        {!valido && !saving && !done && (
+          <p className="text-sm text-center text-muted-foreground">
+            Falta: {faltantes.join(", ")}
+          </p>
+        )}
       </motion.div>
 
       {/* ── Modal autorización EPS (bottom sheet) ── */}
