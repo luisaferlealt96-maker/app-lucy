@@ -36,23 +36,28 @@ export function useMiembros() {
 
 export function useCitasProximas(limit = 5) {
   const [citas, setCitas] = useState<Cita[]>([]);
+  const [porAgendar, setPorAgendar] = useState(0);
   const [loading, setLoading] = useState(true);
 
   const fetch = useCallback(async () => {
     const supabase = createClient();
-    const { data } = await supabase
-      .from("citas")
-      .select("*, paciente:paciente_id(*), acompanante:acompanante_id(*)")
-      .gte("fecha_hora", new Date().toISOString())
-      .eq("estado", "pendiente")
-      .order("fecha_hora")
-      .limit(limit);
+    const [{ data }, { count }] = await Promise.all([
+      supabase
+        .from("citas")
+        .select("*, paciente:paciente_id(*), acompanante:acompanante_id(*)")
+        .gte("fecha_hora", new Date().toISOString())
+        .eq("estado", "pendiente")
+        .order("fecha_hora")
+        .limit(limit),
+      supabase.from("citas").select("id", { count: "exact", head: true }).eq("estado", "por_agendar"),
+    ]);
     setCitas(data ?? []);
+    setPorAgendar(count ?? 0);
     setLoading(false);
   }, [limit]);
 
   useEffect(() => { fetch(); }, [fetch]);
-  return { citas, loading, refresh: fetch };
+  return { citas, porAgendar, loading, refresh: fetch };
 }
 
 export function useCitasMiembro(miembroId: string) {

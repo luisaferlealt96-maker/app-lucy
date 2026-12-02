@@ -16,7 +16,7 @@ const ROL_LABEL: Record<string, string> = {
 };
 
 export default function InicioPage() {
-  const { citas, loading: citasLoading } = useCitasProximas(4);
+  const { citas, porAgendar, loading: citasLoading } = useCitasProximas(4);
   const { miembros, loading: miembrosLoading } = useMiembros();
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [currentEmail, setCurrentEmail]   = useState<string | null>(null);
@@ -36,7 +36,10 @@ export default function InicioPage() {
   const yo = miembros.find(m => m.user_id === currentUserId)
     ?? (currentEmail ? miembros.find(m => m.email?.toLowerCase() === currentEmail.toLowerCase()) : null);
   const salud = yo ?? miembros.find(m => m.rol === "admin");
-  const saludStat = citasLoading ? "…" : `${citas.length} cita${citas.length !== 1 ? "s" : ""} próxima${citas.length !== 1 ? "s" : ""}`;
+  const proximasTxt = `${citas.length} cita${citas.length !== 1 ? "s" : ""} próxima${citas.length !== 1 ? "s" : ""}`;
+  const saludStat = citasLoading
+    ? "…"
+    : porAgendar > 0 ? `${proximasTxt} · ${porAgendar} por agendar` : proximasTxt;
 
   const pillars = [
     {
@@ -45,7 +48,7 @@ export default function InicioPage() {
       icon: Heart,
       href: "/salud",
       bg: "bg-pillar-salud",
-      accentHex: "#C0546A",
+      accentHex: "#8E3347",
       stat: saludStat,
       desc: "Citas, medicamentos y exámenes de Mamita Lucy",
       proximamente: false,
@@ -56,7 +59,7 @@ export default function InicioPage() {
       icon: Wallet,
       href: "/finanzas",
       bg: "bg-pillar-finanzas",
-      accentHex: "#3A917A",
+      accentHex: "#2A6B59",
       stat: "Próximamente",
       desc: "Créditos, pagos recurrentes y alertas del hogar",
       proximamente: true,
@@ -67,7 +70,7 @@ export default function InicioPage() {
       icon: Building2,
       href: "/administrativo",
       bg: "bg-pillar-admin",
-      accentHex: "#C06B3A",
+      accentHex: "#9A4F25",
       stat: "Próximamente",
       desc: "Casas, mantenimiento y arriendos",
       proximamente: true,

@@ -910,14 +910,15 @@ function PropRow({
   return (
     <div
       className={cn(
-        "flex items-start gap-3 px-2 py-2.5 rounded-xl transition-colors",
+        "flex items-start gap-x-3 gap-y-2 px-2 py-2.5 rounded-xl transition-colors",
+        isEditing && "flex-wrap",
         isEditing ? "bg-muted/60" : "hover:bg-muted/40 cursor-pointer group"
       )}
       onClick={() => !isEditing && onStartEdit()}
     >
       <Icon size={15} className={cn("mt-0.5 shrink-0", accent ? "text-primary" : "text-muted-foreground")} />
       <span className="text-xs text-muted-foreground w-24 shrink-0 pt-0.5">{label}</span>
-      <div className="flex-1 min-w-0">
+      <div className={cn("min-w-0", isEditing ? "basis-full" : "flex-1")}>
         {isEditing ? (
           <div className="flex flex-col gap-2">
             {children}

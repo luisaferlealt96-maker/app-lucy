@@ -35,7 +35,8 @@ function MiniCalendar({
   for (let d = 1; d <= daysInMonth; d++) cells.push(d);
   while (cells.length % 7 !== 0) cells.push(null);
 
-  const monthLabel = firstDay.toLocaleDateString("es-CO", { month: "long", year: "numeric" });
+  const monthRaw = firstDay.toLocaleDateString("es-CO", { month: "long", year: "numeric" });
+  const monthLabel = monthRaw.charAt(0).toUpperCase() + monthRaw.slice(1);
 
   const prev = () => viewMonth === 0 ? (setViewMonth(11), setViewYear(y => y - 1)) : setViewMonth(m => m - 1);
   const next = () => viewMonth === 11 ? (setViewMonth(0), setViewYear(y => y + 1)) : setViewMonth(m => m + 1);
@@ -51,7 +52,7 @@ function MiniCalendar({
           className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-400 hover:bg-gray-100 transition-colors">
           <ChevronLeft size={15} />
         </button>
-        <span className="text-sm font-extrabold text-gray-900 capitalize">{monthLabel}</span>
+        <span className="text-sm font-extrabold text-gray-900">{monthLabel}</span>
         <button type="button" onClick={next}
           className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-400 hover:bg-gray-100 transition-colors">
           <ChevronRight size={15} />

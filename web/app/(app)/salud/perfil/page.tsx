@@ -124,7 +124,7 @@ export default function PerfilSaludPage() {
             <Link href="/salud" className="bg-card border border-border rounded-2xl p-3.5 flex flex-col gap-1 shadow-sm hover:shadow-md transition-shadow">
               <FlaskConical size={18} color="#9B8EC4" />
               <p className="text-xl font-extrabold text-foreground">{examenes.length}</p>
-              <p className="text-xs text-muted-foreground font-medium leading-tight">Procedimientos</p>
+              <p className="text-xs text-muted-foreground font-medium leading-tight">Exámenes</p>
             </Link>
           </div>
         </motion.div>

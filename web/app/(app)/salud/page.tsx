@@ -21,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useAbuelaData, useMiembros, calcularEdad } from "@/hooks/useSalud";
-import { formatFechaHora, fechaLocal, combinarFechaHora } from "@/lib/utils/fecha";
+import { formatFechaHora, fechaLocal, combinarFechaHora, mismoTexto } from "@/lib/utils/fecha";
 import { createClient } from "@/lib/supabase/client";
 import { LimiteBadge } from "@/components/ui/limite-badge";
 import { cn } from "@/lib/utils";
@@ -169,8 +169,8 @@ export default function SaludPage() {
               <div className="w-12 h-12 rounded-2xl bg-white/50 flex items-center justify-center text-2xl">👵</div>
               <div>
                 <div className="flex items-center gap-1.5 mb-0.5">
-                  <Heart size={13} color="#C0546A" fill="#C0546A" />
-                  <span className="text-xs font-bold tracking-wide" style={{ color: "#C0546A" }}>SALUD Y BIENESTAR</span>
+                  <Heart size={13} color="#8E3347" fill="#8E3347" />
+                  <span className="text-xs font-bold tracking-wide" style={{ color: "#8E3347" }}>SALUD Y BIENESTAR</span>
                 </div>
                 <h1 className="text-xl font-extrabold text-foreground">Mamita Lucy</h1>
               </div>
@@ -197,12 +197,12 @@ export default function SaludPage() {
             ].map(({ icon: Icon, label, value, tab }, i) => (
               <motion.button key={label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.05 }}
                 onClick={() => handleTabChange(tab)}
-                className="bg-white/50 rounded-xl p-3 flex items-center gap-2 active:scale-95 transition-transform text-left">
-                <Icon size={16} color="#C0546A" strokeWidth={2} className="shrink-0" />
-                <div>
+                className="bg-white/50 rounded-xl p-2.5 flex flex-col items-start gap-1 min-w-0 active:scale-95 transition-transform text-left">
+                <div className="flex items-center gap-1.5">
+                  <Icon size={16} color="#8E3347" strokeWidth={2} className="shrink-0" />
                   <p className="text-xl font-extrabold text-foreground leading-none">{value}</p>
-                  <p className="text-xs text-muted-foreground font-medium mt-0.5">{label}</p>
                 </div>
+                <p className="text-xs text-[#5C4A4E] font-semibold w-full truncate">{label}</p>
               </motion.button>
             ))}
           </div>
@@ -234,7 +234,7 @@ export default function SaludPage() {
                 <Pill size={13} className="mr-1" />Medicamentos
               </TabsTrigger>
               <TabsTrigger value="examenes" className="flex-1 rounded-lg text-xs font-semibold data-[state=active]:bg-card data-[state=active]:shadow-sm">
-                <FlaskConical size={13} className="mr-1" />Procedimientos
+                <FlaskConical size={13} className="mr-1" />Exámenes
               </TabsTrigger>
             </TabsList>
             <TabsContent value="citas">
@@ -381,7 +381,7 @@ export default function SaludPage() {
           {[
             { icon: Calendar,     label: "Citas por agendar",        value: loading ? "–" : citasPendienteAgendar.length.toString(), accent: "#C0546A", bg: "#F2C5CE", board: "citas"          as const },
             { icon: Pill,         label: "Medicamentos activos",     value: loading ? "–" : medsActivos.length.toString(),  accent: "#2E7D6A", bg: "#B8E2D4", board: "medicamentos"   as const },
-            { icon: Activity,     label: "Procedimientos pendientes", value: loading ? "–" : examenes.length.toString(),    accent: "#9B8EC4", bg: "#EDE9F7", board: "examenes"        as const },
+            { icon: Activity,     label: "Exámenes pendientes", value: loading ? "–" : examenes.length.toString(),    accent: "#9B8EC4", bg: "#EDE9F7", board: "examenes"        as const },
           ].map(({ icon: Icon, label, value, accent, bg, board }, i) => (
             <motion.button key={label} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 + i * 0.06 }}
               onClick={() => handleKanbanBoard(board)}
@@ -732,7 +732,7 @@ function KanbanBoardView({
   const boards = [
     { id: "citas"           as const, label: "Citas",           icon: Calendar,     count: citasPendienteAgendar.length + citasAgendadas.length + citasCompletadas.length, accent: "#C0546A", bg: "#F2C5CE" },
     { id: "medicamentos"    as const, label: "Medicamentos",    icon: Pill,         count: medicamentos.length,                                        accent: "#2E7D6A", bg: "#B8E2D4" },
-    { id: "examenes"        as const, label: "Procedimientos",  icon: FlaskConical, count: examenes.length,                                            accent: "#9B8EC4", bg: "#EDE9F7" },
+    { id: "examenes"        as const, label: "Exámenes",        icon: FlaskConical, count: examenes.length,                                            accent: "#9B8EC4", bg: "#EDE9F7" },
     { id: "autorizaciones"  as const, label: "Autorizaciones",  icon: Shield,       count: autorizaciones.length,                                      accent: "#C0546A", bg: "#F2C5CE" },
   ];
 
@@ -1186,7 +1186,7 @@ function CitaCard({ cita, index, authVinculada }: { cita: Cita; index: number; a
                 <p className="font-bold text-sm text-foreground leading-tight">
                   {cita.nombre ?? cita.especialidad}
                 </p>
-                {cita.nombre && (
+                {cita.nombre && !mismoTexto(cita.nombre, cita.especialidad) && (
                   <span className="text-xs font-semibold text-muted-foreground">{cita.especialidad}</span>
                 )}
               </div>
@@ -1325,7 +1325,7 @@ function MobileCitaCard({ cita, index }: { cita: Cita; index: number }) {
           <div className="flex items-start justify-between gap-2">
             <div className="flex flex-col gap-0.5 min-w-0">
               <p className="font-bold text-sm leading-snug">{cita.nombre ?? cita.especialidad}</p>
-              {cita.nombre && (
+              {cita.nombre && !mismoTexto(cita.nombre, cita.especialidad) && (
                 <span className="text-xs font-semibold text-muted-foreground">{cita.especialidad}</span>
               )}
             </div>

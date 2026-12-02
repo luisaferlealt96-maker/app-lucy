@@ -63,3 +63,10 @@ export function calcularEdad(fechaNacimiento: string) {
   if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
   return edad;
 }
+
+/** Compara textos ignorando mayúsculas, tildes y espacios (para no repetir "Oftalmologia" / "Oftalmología"). */
+export function mismoTexto(a?: string | null, b?: string | null): boolean {
+  const n = (t?: string | null) =>
+    (t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+  return !!a && !!b && n(a) === n(b);
+}
