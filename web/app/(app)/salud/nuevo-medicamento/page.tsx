@@ -1,7 +1,7 @@
 "use client";
 
 import { AvisoError, useAvisoError } from "@/components/ui/aviso-error";
-import { useState, useEffect, Suspense } from "react";
+import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import { ArrowLeft, Pill, Check, Plus, X, Upload, FileText } from "lucide-react";
@@ -44,21 +44,18 @@ function NuevoMedicamentoContent() {
   const { mensaje: avisoError, mostrarError } = useAvisoError();
 
   // Auto-asignar Mamita Lucy si no vino paciente por URL
-  useEffect(() => {
-    if (!form.paciente_id && miembros.length > 0) {
-      const abuela = miembros.find(m => m.rol === "abuela");
-      if (abuela) setForm(f => ({ ...f, paciente_id: abuela.id }));
-    }
-  }, [miembros, form.paciente_id]);
+  // Si no vino paciente por URL, se asigna a Mamita Lucy apenas cargan los miembros
+  if (!form.paciente_id && miembros.length > 0) {
+    const abuela = miembros.find(m => m.rol === "abuela");
+    if (abuela) setForm(f => ({ ...f, paciente_id: abuela.id }));
+  }
 
-  // Sincronizar array de fechas cuando cambia total_entregas
-  useEffect(() => {
-    setFechasEntregas(prev => {
-      const arr = [...prev];
-      while (arr.length < form.total_entregas) arr.push("");
-      return arr.slice(0, form.total_entregas);
-    });
-  }, [form.total_entregas]);
+  // Mantener una fecha por cada entrega cuando cambia total_entregas
+  if (fechasEntregas.length !== form.total_entregas) {
+    const arr = [...fechasEntregas];
+    while (arr.length < form.total_entregas) arr.push("");
+    setFechasEntregas(arr.slice(0, form.total_entregas));
+  }
 
   const set = (k: string, v: string | number | null) => setForm(f => ({ ...f, [k]: v ?? "" }));
 

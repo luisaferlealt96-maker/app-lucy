@@ -1,6 +1,7 @@
 "use client";
 
-import { use, useState, useEffect, useCallback } from "react";
+import { use, useState, useCallback } from "react";
+import { useCargarAlAbrir } from "@/hooks/useCargarAlAbrir";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
@@ -128,7 +129,7 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
     setLoading(false);
   }, [id]);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  useCargarAlAbrir(cargar);
 
   const handleUploadOrden = async (file: File) => {
     if (!cita) return;

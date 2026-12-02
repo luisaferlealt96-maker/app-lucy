@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "motion/react";
 import {
   ArrowLeft, Pencil, X, Check,
@@ -31,7 +31,10 @@ export default function PerfilSaludPage() {
     condiciones: "",
   });
 
-  useEffect(() => {
+  // Cuando llegan (o cambian) los datos de Lucy, se copian al formulario
+  const [abuelaVista, setAbuelaVista] = useState(abuela);
+  if (abuela !== abuelaVista) {
+    setAbuelaVista(abuela);
     if (abuela) {
       setForm({
         tipo_sangre: abuela.tipo_sangre ?? "",
@@ -41,7 +44,7 @@ export default function PerfilSaludPage() {
         condiciones: abuela.condiciones ?? "",
       });
     }
-  }, [abuela]);
+  }
 
   const handleSave = async () => {
     if (!abuela) return;

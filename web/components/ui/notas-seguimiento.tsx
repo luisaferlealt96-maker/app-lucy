@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
+import { useCargarAlAbrir } from "@/hooks/useCargarAlAbrir";
 import { motion, AnimatePresence } from "motion/react";
 import { FileText, Plus, Edit3, Check, X } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
@@ -44,7 +45,7 @@ export function NotasSeguimiento({
     setNotas(data ?? []);
   }, [citaId, examenId, medicamentoId]);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  useCargarAlAbrir(cargar);
 
   const handleAgregar = async () => {
     if (!nuevaNota.trim()) return;

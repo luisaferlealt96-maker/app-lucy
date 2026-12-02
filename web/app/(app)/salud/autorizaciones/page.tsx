@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
+import { useCargarAlAbrir } from "@/hooks/useCargarAlAbrir";
 import { motion } from "motion/react";
 import {
   ArrowLeft, Shield, Plus, Calendar, Clock,
@@ -70,7 +71,7 @@ export default function AutorizacionesPage() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  useCargarAlAbrir(cargar);
 
   const grupos: Record<string, AutorizacionEPS[]> = {
     sin_gestionar: items.filter(a => a.estado === "sin_gestionar"),

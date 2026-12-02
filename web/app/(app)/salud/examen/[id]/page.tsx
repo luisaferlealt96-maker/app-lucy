@@ -1,6 +1,7 @@
 "use client";
 
-import { use, useState, useEffect, useCallback } from "react";
+import { use, useState, useCallback } from "react";
+import { useCargarAlAbrir } from "@/hooks/useCargarAlAbrir";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -117,7 +118,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
     setLoading(false);
   }, [id]);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  useCargarAlAbrir(cargar);
 
   const handleUpload = async (file: File, tipo: "orden" | "resultado") => {
     if (!examen) return;

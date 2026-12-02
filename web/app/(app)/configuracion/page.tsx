@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
+import { useCargarAlAbrir } from "@/hooks/useCargarAlAbrir";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Settings, Phone, Check, X, Plus, Pencil,
@@ -66,7 +67,7 @@ export default function ConfiguracionPage() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  useCargarAlAbrir(cargar);
 
   const abrirEdicion = (m: MiembroFamilia) => {
     setEditando(m);

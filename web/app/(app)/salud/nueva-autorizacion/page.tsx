@@ -55,12 +55,11 @@ function NuevaAutorizacionContent() {
   const [done,   setDone]   = useState(false);
   const { mensaje: avisoError, mostrarError } = useAvisoError();
 
-  useEffect(() => {
-    if (!form.paciente_id) {
-      const abuela = miembros.find(m => m.rol === "abuela");
-      if (abuela) setForm(f => ({ ...f, paciente_id: abuela.id }));
-    }
-  }, [miembros, form.paciente_id]);
+  // Si no vino paciente por URL, se asigna a Mamita Lucy apenas cargan los miembros
+  if (!form.paciente_id) {
+    const abuela = miembros.find(m => m.rol === "abuela");
+    if (abuela) setForm(f => ({ ...f, paciente_id: abuela.id }));
+  }
 
   useEffect(() => {
     if (modo !== "cita" && modo !== "examen") return;

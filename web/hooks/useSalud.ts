@@ -5,6 +5,21 @@ import { createClient } from "@/lib/supabase/client";
 import type { MiembroFamilia, Cita, Medicamento, Examen } from "@/lib/supabase/types";
 import { fechaLocal } from "@/lib/utils/fecha";
 
+/**
+ * Carga datos al abrir la pantalla y permite recargarlos con `refresh`.
+ * `cargar` solo trae los datos; `aplicar` los guarda en el estado (siempre después de esperar,
+ * nunca de forma síncrona dentro del efecto).
+ */
+function useCarga<T>(cargar: () => Promise<T>, aplicar: (datos: T) => void): () => Promise<void> {
+  const refresh = useCallback(async () => { aplicar(await cargar()); }, [cargar, aplicar]);
+  useEffect(() => {
+    let vivo = true;
+    cargar().then(datos => { if (vivo) aplicar(datos); });
+    return () => { vivo = false; };
+  }, [cargar, aplicar]);
+  return refresh;
+}
+
 export function calcularEdad(fechaNacimiento: string | null): number | null {
   if (!fechaNacimiento) return null;
   const hoy = new Date();
@@ -19,19 +34,19 @@ export function useMiembros() {
   const [miembros, setMiembros] = useState<MiembroFamilia[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const fetch = useCallback(async () => {
+  const cargar = useCallback(async () => {
     const supabase = createClient();
     const { data } = await supabase
       .from("miembros_familia")
       .select("*")
       .eq("activo", true)
       .order("created_at");
-    setMiembros(data ?? []);
-    setLoading(false);
+    return data ?? [];
   }, []);
+  const aplicar = useCallback((data: MiembroFamilia[]) => { setMiembros(data); setLoading(false); }, []);
 
-  useEffect(() => { fetch(); }, [fetch]);
-  return { miembros, loading, refresh: fetch };
+  const refresh = useCarga(cargar, aplicar);
+  return { miembros, loading, refresh };
 }
 
 export function useCitasProximas(limit = 5) {
@@ -39,7 +54,7 @@ export function useCitasProximas(limit = 5) {
   const [porAgendar, setPorAgendar] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  const fetch = useCallback(async () => {
+  const cargar = useCallback(async () => {
     const supabase = createClient();
     const [{ data }, { count }] = await Promise.all([
       supabase
@@ -51,39 +66,40 @@ export function useCitasProximas(limit = 5) {
         .limit(limit),
       supabase.from("citas").select("id", { count: "exact", head: true }).eq("estado", "por_agendar"),
     ]);
-    setCitas(data ?? []);
-    setPorAgendar(count ?? 0);
-    setLoading(false);
+    return { citas: (data ?? []) as Cita[], porAgendar: count ?? 0 };
   }, [limit]);
+  const aplicar = useCallback((r: { citas: Cita[]; porAgendar: number }) => {
+    setCitas(r.citas); setPorAgendar(r.porAgendar); setLoading(false);
+  }, []);
 
-  useEffect(() => { fetch(); }, [fetch]);
-  return { citas, porAgendar, loading, refresh: fetch };
+  const refresh = useCarga(cargar, aplicar);
+  return { citas, porAgendar, loading, refresh };
 }
 
 export function useCitasMiembro(miembroId: string) {
   const [citas, setCitas] = useState<Cita[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const fetch = useCallback(async () => {
+  const cargar = useCallback(async () => {
     const supabase = createClient();
     const { data } = await supabase
       .from("citas")
       .select("*, paciente:paciente_id(*), acompanante:acompanante_id(*)")
       .eq("paciente_id", miembroId)
       .order("fecha_hora", { ascending: false });
-    setCitas(data ?? []);
-    setLoading(false);
+    return (data ?? []) as Cita[];
   }, [miembroId]);
+  const aplicar = useCallback((data: Cita[]) => { setCitas(data); setLoading(false); }, []);
 
-  useEffect(() => { fetch(); }, [fetch]);
-  return { citas, loading, refresh: fetch };
+  const refresh = useCarga(cargar, aplicar);
+  return { citas, loading, refresh };
 }
 
 export function useMedicamentosMiembro(miembroId: string) {
   const [medicamentos, setMedicamentos] = useState<Medicamento[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const fetch = useCallback(async () => {
+  const cargar = useCallback(async () => {
     const supabase = createClient();
     const { data } = await supabase
       .from("medicamentos")
@@ -91,12 +107,12 @@ export function useMedicamentosMiembro(miembroId: string) {
       .eq("paciente_id", miembroId)
       .order("activo", { ascending: false })
       .order("nombre");
-    setMedicamentos(data ?? []);
-    setLoading(false);
+    return (data ?? []) as Medicamento[];
   }, [miembroId]);
+  const aplicar = useCallback((data: Medicamento[]) => { setMedicamentos(data); setLoading(false); }, []);
 
-  useEffect(() => { fetch(); }, [fetch]);
-  return { medicamentos, loading, refresh: fetch };
+  const refresh = useCarga(cargar, aplicar);
+  return { medicamentos, loading, refresh };
 }
 
 export function useAbuelaData() {
@@ -114,9 +130,7 @@ export function useAbuelaData() {
       .select("*")
       .eq("rol", "abuela")
       .single();
-    if (!abuelaData) { setLoading(false); return; }
-    setAbuelaId(abuelaData.id);
-    setAbuela(abuelaData);
+    if (!abuelaData) return null;
 
     const [{ data: c }, { data: m }, { data: e }] = await Promise.all([
       supabase
@@ -139,13 +153,25 @@ export function useAbuelaData() {
         .order("fecha_solicitud", { ascending: true, nullsFirst: true })
         .limit(50),
     ]);
-    setCitas(c ?? []);
-    setMedicamentos(m ?? []);
-    setExamenes(e ?? []);
+    return {
+      abuela: abuelaData as MiembroFamilia,
+      citas: (c ?? []) as Cita[],
+      medicamentos: (m ?? []) as Medicamento[],
+      examenes: (e ?? []) as Examen[],
+    };
+  }, []);
+  const aplicar = useCallback((r: Awaited<ReturnType<typeof cargar>>) => {
+    if (r) {
+      setAbuelaId(r.abuela.id);
+      setAbuela(r.abuela);
+      setCitas(r.citas);
+      setMedicamentos(r.medicamentos);
+      setExamenes(r.examenes);
+    }
     setLoading(false);
   }, []);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  const refresh = useCarga(cargar, aplicar);
 
   const marcarEntregaReclamada = useCallback(async (entregaId: string) => {
     const supabase = createClient();
@@ -165,24 +191,24 @@ export function useAbuelaData() {
     })));
   }, []);
 
-  return { abuelaId, abuela, citas, medicamentos, examenes, loading, refresh: cargar, marcarEntregaReclamada };
+  return { abuelaId, abuela, citas, medicamentos, examenes, loading, refresh, marcarEntregaReclamada };
 }
 
 export function useExamenesMiembro(miembroId: string) {
   const [examenes, setExamenes] = useState<Examen[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const fetch = useCallback(async () => {
+  const cargar = useCallback(async () => {
     const supabase = createClient();
     const { data } = await supabase
       .from("examenes")
       .select("*")
       .eq("paciente_id", miembroId)
       .order("fecha_solicitud", { ascending: false });
-    setExamenes(data ?? []);
-    setLoading(false);
+    return (data ?? []) as Examen[];
   }, [miembroId]);
+  const aplicar = useCallback((data: Examen[]) => { setExamenes(data); setLoading(false); }, []);
 
-  useEffect(() => { fetch(); }, [fetch]);
-  return { examenes, loading, refresh: fetch };
+  const refresh = useCarga(cargar, aplicar);
+  return { examenes, loading, refresh };
 }

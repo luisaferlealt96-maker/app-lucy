@@ -164,7 +164,7 @@ web/
 Hecho: fecha/hora de cita se guardan por separado y en hora local; avisos de error al guardar; kanban pide fecha/confirmación al arrastrar; editor único "Fecha y hora"; login con mejor contraste y botones táctiles; textos mínimos de 12px; confirmación propia al eliminar autorización; lint limpio salvo lo de abajo.
 
 Pendiente de esa revisión:
-- [ ] 23 errores de lint `react-hooks/set-state-in-effect` (cargas de datos en useEffect; migrar a un patrón de datos)
+- [x] 0 errores de lint: las cargas de datos usan `hooks/useCargarAlAbrir.ts` y `useCarga` en `hooks/useSalud.ts` (sin silenciar reglas); falta verificar en la app en vivo
 - [ ] ~800 colores hex escritos directo en componentes → pasar a tokens CSS
 - [ ] Dividir páginas enormes (`salud/page.tsx` 2240 líneas, `cita/[id]` ~1250)
 - [x] Avisos de error en escrituras de exámenes, medicamentos, autorizaciones, perfil y kanban (componente `aviso-error.tsx`); quedan sin revisar notificaciones y notas de seguimiento

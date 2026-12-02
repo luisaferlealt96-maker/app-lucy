@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useMemo, useEffect } from "react";
+import { useCargarAlAbrir } from "@/hooks/useCargarAlAbrir";
 import { motion } from "motion/react";
 import {
   Heart, Plus, Calendar, Pill, FlaskConical, Clock, Circle,
@@ -93,7 +94,8 @@ export default function SaludPage() {
   const [activeTab, setActiveTab] = useState<string>("citas");
   const [kanbanBoard, setKanbanBoard] = useState<"citas" | "medicamentos" | "examenes" | "autorizaciones">("citas");
 
-  useEffect(() => {
+  // Recordar la pestaña y el tablero que se estaban viendo
+  const restaurarVista = useCallback(() => {
     const savedTab = sessionStorage.getItem("salud_tab");
     if (savedTab) setActiveTab(savedTab);
     const savedBoard = sessionStorage.getItem("salud_kanban");
@@ -101,6 +103,7 @@ export default function SaludPage() {
       setKanbanBoard(savedBoard);
     }
   }, []);
+  useCargarAlAbrir(restaurarVista);
 
   const handleTabChange = (val: string) => {
     setActiveTab(val);
@@ -135,7 +138,10 @@ export default function SaludPage() {
   const [savingDatos, setSavingDatos]   = useState(false);
   const [datosForm, setDatosForm] = useState({ tipo_sangre: "", peso: "", altura: "", alergias: "", condiciones: "" });
 
-  useEffect(() => {
+  // Cuando llegan (o cambian) los datos de Lucy, se copian al formulario
+  const [abuelaVista, setAbuelaVista] = useState(abuela);
+  if (abuela !== abuelaVista) {
+    setAbuelaVista(abuela);
     if (abuela) {
       setDatosForm({
         tipo_sangre: abuela.tipo_sangre ?? "",
@@ -145,7 +151,7 @@ export default function SaludPage() {
         condiciones: abuela.condiciones ?? "",
       });
     }
-  }, [abuela]);
+  }
 
   const handleSaveDatos = async () => {
     if (!abuelaId) return;

@@ -1,6 +1,7 @@
 "use client";
 
-import { use, useState, useEffect, useCallback } from "react";
+import { use, useState, useCallback } from "react";
+import { useCargarAlAbrir } from "@/hooks/useCargarAlAbrir";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -104,7 +105,7 @@ export default function DetalleAutorizacionPage({ params }: { params: Promise<{ 
     setLoading(false);
   }, [id]);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  useCargarAlAbrir(cargar);
 
   const handleGuardar = async () => {
     if (!editForm.descripcion.trim() || !editForm.fecha_orden) return;

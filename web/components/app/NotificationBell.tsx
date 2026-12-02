@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useCargarAlAbrir } from "@/hooks/useCargarAlAbrir";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -61,8 +62,8 @@ export function NotificationBell() {
     setLoading(false);
   }, []);
 
+  useCargarAlAbrir(cargar);
   useEffect(() => {
-    cargar();
     const interval = setInterval(cargar, 60000);
     return () => clearInterval(interval);
   }, [cargar]);

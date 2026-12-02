@@ -1,7 +1,7 @@
 "use client";
 
 import { AvisoError, useAvisoError } from "@/components/ui/aviso-error";
-import { useState, useEffect, Suspense } from "react";
+import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -86,12 +86,11 @@ function NuevoExamenContent() {
   });
   const [authConfirmada, setAuthConfirmada] = useState(false);
 
-  useEffect(() => {
-    if (!form.paciente_id && miembros.length > 0) {
-      const abuela = miembros.find(m => m.rol === "abuela");
-      if (abuela) setForm(f => ({ ...f, paciente_id: abuela.id }));
-    }
-  }, [miembros, form.paciente_id]);
+  // Si no vino paciente por URL, se asigna a Mamita Lucy apenas cargan los miembros
+  if (!form.paciente_id && miembros.length > 0) {
+    const abuela = miembros.find(m => m.rol === "abuela");
+    if (abuela) setForm(f => ({ ...f, paciente_id: abuela.id }));
+  }
 
   const set = (k: string, v: string | null) => setForm(f => ({ ...f, [k]: v ?? "" }));
   const setAuth = (k: keyof AuthForm, v: string) =>

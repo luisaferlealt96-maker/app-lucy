@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useCallback } from "react";
+import { useCargarAlAbrir } from "@/hooks/useCargarAlAbrir";
 import { motion, AnimatePresence } from "motion/react";
 import { Mail, Lock, Eye, EyeOff, LogIn, ArrowLeft, CheckCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -19,13 +20,14 @@ export default function LoginPage() {
   const [googleLoading, setGoogleLoading] = useState(false);
 
   // Mensaje que deja el callback cuando rechaza una cuenta de Google no registrada
-  useEffect(() => {
+  const leerErrorGuardado = useCallback(() => {
     const msg = sessionStorage.getItem("__login_error");
     if (msg) {
       setError(msg);
       sessionStorage.removeItem("__login_error");
     }
   }, []);
+  useCargarAlAbrir(leerErrorGuardado);
 
   const handleGoogle = async () => {
     setGoogleLoading(true);

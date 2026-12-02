@@ -1,6 +1,7 @@
 "use client";
 
-import { use, useState, useEffect, useCallback } from "react";
+import { use, useState, useCallback } from "react";
+import { useCargarAlAbrir } from "@/hooks/useCargarAlAbrir";
 import { motion, AnimatePresence } from "motion/react";
 import {
   ArrowLeft, Pill, FileText, Upload, Trash2, ExternalLink,
@@ -96,7 +97,7 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
     setLoading(false);
   }, [id]);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  useCargarAlAbrir(cargar);
 
   const handleUpload = async (file: File) => {
     if (!med) return;
