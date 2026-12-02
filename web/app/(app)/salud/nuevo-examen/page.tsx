@@ -1,5 +1,6 @@
 "use client";
 
+import { AvisoError, useAvisoError } from "@/components/ui/aviso-error";
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
@@ -71,6 +72,7 @@ function NuevoExamenContent() {
   const [otraEsp, setOtraEsp] = useState(false);
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
+  const { mensaje: avisoError, mostrarError } = useAvisoError();
 
   // Autorización EPS
   const [necesitaAuth, setNecesitaAuth] = useState(false);
@@ -103,7 +105,7 @@ function NuevoExamenContent() {
     const { data: { user } } = await supabase.auth.getUser();
     const userId = user?.id ?? null;
 
-    const { data: inserted } = await supabase.from("examenes").insert({
+    const { data: inserted, error: insertError } = await supabase.from("examenes").insert({
       paciente_id: form.paciente_id,
       nombre: form.nombre,
       tipo: form.tipo,
@@ -119,6 +121,12 @@ function NuevoExamenContent() {
       estado: "pendiente",
       created_by: userId,
     }).select("id").single();
+
+    if (insertError || !inserted?.id) {
+      setSaving(false);
+      mostrarError("No se pudo guardar el examen. Revisa tu conexión e inténtalo de nuevo.", insertError);
+      return;
+    }
 
     if (inserted?.id && archivoOrden) {
       const path = await uploadDocumentoMedico(archivoOrden, inserted.id, "orden");
@@ -536,6 +544,7 @@ function NuevoExamenContent() {
         </div>
 
         {/* Botón guardar */}
+        <AvisoError mensaje={avisoError} />
         <button
           onClick={handleSave}
           disabled={!valido || saving || done}

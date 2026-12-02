@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
+import { AvisoError, useAvisoError } from "@/components/ui/aviso-error";
 import { useAbuelaData, calcularEdad } from "@/hooks/useSalud";
 
 const TIPOS_SANGRE = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
@@ -21,6 +22,7 @@ export default function PerfilSaludPage() {
 
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const { mensaje: avisoError, mostrarError } = useAvisoError();
   const [form, setForm] = useState({
     tipo_sangre: "",
     peso: "",
@@ -45,13 +47,18 @@ export default function PerfilSaludPage() {
     if (!abuela) return;
     setSaving(true);
     const supabase = createClient();
-    await supabase.from("miembros_familia").update({
+    const { error } = await supabase.from("miembros_familia").update({
       tipo_sangre: form.tipo_sangre || null,
       peso: form.peso ? parseFloat(form.peso) : null,
       altura: form.altura ? parseFloat(form.altura) : null,
       alergias: form.alergias || null,
       condiciones: form.condiciones || null,
     }).eq("id", abuela.id);
+    if (error) {
+      setSaving(false);
+      mostrarError("No se pudo guardar el perfil de salud. Inténtalo de nuevo.", error);
+      return;
+    }
     await refresh();
     setSaving(false);
     setEditing(false);
@@ -63,6 +70,7 @@ export default function PerfilSaludPage() {
 
   return (
     <div className="min-h-dvh bg-background pb-20 max-w-lg md:max-w-2xl mx-auto">
+      <AvisoError mensaje={avisoError} />
       {/* Header */}
       <motion.div
         initial={{ opacity: 0 }}

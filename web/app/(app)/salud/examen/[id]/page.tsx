@@ -22,6 +22,7 @@ import { NotasSeguimiento } from "@/components/ui/notas-seguimiento";
 import type { Examen, AutorizacionEPS, MiembroFamilia } from "@/lib/supabase/types";
 import { useMiembros } from "@/hooks/useSalud";
 import { cn } from "@/lib/utils";
+import { AvisoError, useAvisoError } from "@/components/ui/aviso-error";
 import { fechaLocal } from "@/lib/utils/fecha";
 
 const TIPO_LABEL: Record<string, string> = {
@@ -83,6 +84,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
   });
   const [savingEdit, setSavingEdit] = useState(false);
   const [savedEdit, setSavedEdit] = useState(false);
+  const { mensaje: avisoError, mostrarError } = useAvisoError();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [authVinculada, setAuthVinculada] = useState<AutorizacionEPS | null>(null);
@@ -125,8 +127,11 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
       const field = tipo === "orden" ? "archivo_orden_url" : "archivo_resultado_url";
       const updates: Record<string, string | null> = { [field]: path };
       if (tipo === "resultado" && examen.estado !== "listo") updates.estado = "listo";
-      await supabase.from("examenes").update(updates).eq("id", examen.id);
-      await cargar();
+      const { error } = await supabase.from("examenes").update(updates).eq("id", examen.id);
+      if (error) mostrarError("El archivo se subió pero no se pudo guardar en el examen. Inténtalo de nuevo.", error);
+      else await cargar();
+    } else {
+      mostrarError("No se pudo subir el archivo. Revisa tu conexión e inténtalo de nuevo.");
     }
     if (tipo === "orden") setUploadingOrden(false); else setUploadingResultado(false);
   };
@@ -138,7 +143,8 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
     await deleteDocumento(path);
     const supabase = createClient();
     const field = tipo === "orden" ? "archivo_orden_url" : "archivo_resultado_url";
-    await supabase.from("examenes").update({ [field]: null }).eq("id", examen.id);
+    const { error } = await supabase.from("examenes").update({ [field]: null }).eq("id", examen.id);
+    if (error) { mostrarError("No se pudo quitar el archivo. Inténtalo de nuevo.", error); return; }
     await cargar();
   };
 
@@ -155,7 +161,8 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
     const updates: Record<string, string | null> = { estado };
     if (estado === "listo" && !examen.fecha_realizacion) updates.fecha_realizacion = hoy;
     if (estado !== "listo") updates.fecha_realizacion = null;
-    await supabase.from("examenes").update(updates).eq("id", examen.id);
+    const { error } = await supabase.from("examenes").update(updates).eq("id", examen.id);
+    if (error) { mostrarError("No se pudo cambiar el estado. Inténtalo de nuevo.", error); return; }
     setExamen(e => e ? { ...e, estado, fecha_realizacion: updates.fecha_realizacion ?? e.fecha_realizacion } : e);
   };
 
@@ -165,7 +172,12 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
     const supabase = createClient();
     if (examen.archivo_orden_url) await deleteDocumento(examen.archivo_orden_url);
     if (examen.archivo_resultado_url) await deleteDocumento(examen.archivo_resultado_url);
-    await supabase.from("examenes").delete().eq("id", id);
+    const { error } = await supabase.from("examenes").delete().eq("id", id);
+    if (error) {
+      setDeleting(false);
+      mostrarError("No se pudo eliminar. Inténtalo de nuevo.", error);
+      return;
+    }
     router.back();
   };
 
@@ -190,7 +202,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
     const supabase = createClient();
     const estadoAntes = examen.estado;
     const tenieFecha = !!examen.fecha_solicitud;
-    await supabase.from("examenes").update({
+    const { error } = await supabase.from("examenes").update({
       nombre: editForm.nombre.trim(),
       tipo: editForm.tipo,
       especialidad: editForm.especialidad.trim() || null,
@@ -204,6 +216,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
       fecha_limite: editForm.fecha_solicitud ? null : (editForm.fecha_limite || null),
     }).eq("id", id);
     setSavingEdit(false);
+    if (error) { mostrarError("No se pudo guardar el cambio. Revisa tu conexión e inténtalo de nuevo.", error); return; }
     setSavedEdit(true);
     setEditingField(null);
     await cargar();
@@ -221,7 +234,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
     setSavingAuth(true);
     const supabase = createClient();
     const hoy = fechaLocal();
-    const { data: nuevaAuth } = await supabase.from("autorizaciones_eps").insert({
+    const { data: nuevaAuth, error: authError } = await supabase.from("autorizaciones_eps").insert({
       paciente_id: examen.paciente_id,
       descripcion: examen.nombre,
       tipo: examen.tipo as "cita" | "examen" | "laboratorio" | "procedimiento",
@@ -235,6 +248,10 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
       examen_id: id,
     }).select("id").single();
     setSavingAuth(false);
+    if (authError) {
+      mostrarError("No se pudo guardar la autorización. Inténtalo de nuevo.", authError);
+      return;
+    }
     setShowAddAuth(false);
     setAddAuthForm({ numero: "", nombre_prestador: "", telefono_prestador: "" });
     await cargar();
@@ -281,6 +298,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="min-h-dvh bg-background pb-24" onClick={() => showEstadoMenu && setShowEstadoMenu(false)}>
+      <AvisoError mensaje={avisoError} />
 
       {/* Sticky top bar */}
       <div className="sticky top-0 z-20 bg-background/95 backdrop-blur-sm border-b border-border">
@@ -447,6 +465,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
                 onStartEdit={() => setEditingField("especialidad")}
                 onSave={() => handleGuardarEdicion("especialidad")}
                 onCancel={() => setEditingField(null)}
+                saving={savingEdit}
               >
                 <Input
                   autoFocus
@@ -468,6 +487,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
                 onStartEdit={() => setEditingField("fecha_solicitud")}
                 onSave={() => handleGuardarEdicion("fecha_solicitud")}
                 onCancel={() => setEditingField(null)}
+                saving={savingEdit}
               >
                 <DatePicker
                   value={editForm.fecha_solicitud}
@@ -487,6 +507,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
                   onStartEdit={() => setEditingField("fecha_limite")}
                   onSave={() => handleGuardarEdicion("fecha_limite")}
                   onCancel={() => setEditingField(null)}
+                  saving={savingEdit}
                 >
                   <DatePicker
                     value={editForm.fecha_limite}
@@ -506,6 +527,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
                 onStartEdit={() => setEditingField("hora")}
                 onSave={() => handleGuardarEdicion("hora")}
                 onCancel={() => setEditingField(null)}
+                saving={savingEdit}
               >
                 <Input
                   type="time"
@@ -527,6 +549,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
                 onStartEdit={() => setEditingField("lugar")}
                 onSave={() => handleGuardarEdicion("lugar")}
                 onCancel={() => setEditingField(null)}
+                saving={savingEdit}
                 mapsLink={examen.lugar ? `https://maps.google.com/?q=${encodeURIComponent(examen.lugar)}` : undefined}
               >
                 <Input
@@ -549,6 +572,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
                 onStartEdit={() => setEditingField("prestador")}
                 onSave={() => handleGuardarEdicion("prestador")}
                 onCancel={() => setEditingField(null)}
+                saving={savingEdit}
               >
                 <div className="flex flex-col gap-1.5 w-full">
                   <Input
@@ -581,6 +605,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
                 onStartEdit={() => setEditingField("acompanante")}
                 onSave={() => handleGuardarEdicion("acompanante")}
                 onCancel={() => setEditingField(null)}
+                saving={savingEdit}
               >
                 <Select
                   value={editForm.acompanante_id ?? "none"}
@@ -615,6 +640,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
                 onStartEdit={() => setEditingField("notas")}
                 onSave={() => handleGuardarEdicion("notas")}
                 onCancel={() => setEditingField(null)}
+                saving={savingEdit}
               >
                 <Textarea
                   autoFocus
@@ -864,6 +890,7 @@ function PropRow({
   onStartEdit,
   onSave,
   onCancel,
+  saving,
   mapsLink,
   children,
 }: {
@@ -876,6 +903,7 @@ function PropRow({
   onStartEdit: () => void;
   onSave: () => void;
   onCancel: () => void;
+  saving?: boolean;
   mapsLink?: string;
   children?: React.ReactNode;
 }) {
@@ -896,10 +924,11 @@ function PropRow({
             <div className="flex gap-1.5">
               <button
                 onClick={e => { e.stopPropagation(); onSave(); }}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white transition-all active:scale-95"
+                disabled={saving}
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white transition-all active:scale-95 disabled:opacity-60"
                 style={{ background: ACCENT }}
               >
-                <Check size={12} />Guardar
+                <Check size={12} />{saving ? "Guardando…" : "Guardar"}
               </button>
               <button
                 onClick={e => { e.stopPropagation(); onCancel(); }}

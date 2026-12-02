@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 import { crearNotificacion } from "@/lib/supabase/notificaciones";
 import type { AutorizacionEPS, TipoAutorizacion, EstadoAutorizacion } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
+import { AvisoError, useAvisoError } from "@/components/ui/aviso-error";
 
 function diasRestantes(fechaOrden: string, vigencia = 120) {
   const venc = new Date(fechaOrden + "T12:00:00");
@@ -73,6 +74,7 @@ export default function DetalleAutorizacionPage({ params }: { params: Promise<{ 
   });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const { mensaje: avisoError, mostrarError } = useAvisoError();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -109,7 +111,7 @@ export default function DetalleAutorizacionPage({ params }: { params: Promise<{ 
     setSaving(true);
     const supabase = createClient();
     const yaEstabaAprobada = auth?.estado === "autorizada" && !!auth?.numero_autorizacion;
-    await supabase.from("autorizaciones_eps").update({
+    const { error } = await supabase.from("autorizaciones_eps").update({
       descripcion:         editForm.descripcion.trim(),
       tipo:                editForm.tipo,
       fecha_orden:         editForm.fecha_orden,
@@ -123,6 +125,7 @@ export default function DetalleAutorizacionPage({ params }: { params: Promise<{ 
       notas:               editForm.notas.trim()               || null,
     }).eq("id", id);
     setSaving(false);
+    if (error) { mostrarError("No se pudo guardar el cambio. Revisa tu conexión e inténtalo de nuevo.", error); return; }
     setSaved(true);
     setEditingField(null);
     await cargar();
@@ -143,14 +146,20 @@ export default function DetalleAutorizacionPage({ params }: { params: Promise<{ 
     setShowEstadoMenu(false);
     setEditForm(f => ({ ...f, estado }));
     const supabase = createClient();
-    await supabase.from("autorizaciones_eps").update({ estado }).eq("id", id);
+    const { error } = await supabase.from("autorizaciones_eps").update({ estado }).eq("id", id);
+    if (error) { mostrarError("No se pudo cambiar el estado. Inténtalo de nuevo.", error); return; }
     setAuth(a => a ? { ...a, estado } : a);
   };
 
   const handleEliminar = async () => {
     setDeleting(true);
     const supabase = createClient();
-    await supabase.from("autorizaciones_eps").delete().eq("id", id);
+    const { error } = await supabase.from("autorizaciones_eps").delete().eq("id", id);
+    if (error) {
+      setDeleting(false);
+      mostrarError("No se pudo eliminar. Inténtalo de nuevo.", error);
+      return;
+    }
     router.back();
   };
 
@@ -172,6 +181,7 @@ export default function DetalleAutorizacionPage({ params }: { params: Promise<{ 
 
   return (
     <div className="min-h-dvh bg-background pb-24" onClick={() => showEstadoMenu && setShowEstadoMenu(false)}>
+      <AvisoError mensaje={avisoError} />
 
       {/* Sticky top bar */}
       <div className="sticky top-0 z-20 bg-background/95 backdrop-blur-sm border-b border-border">
@@ -325,6 +335,7 @@ export default function DetalleAutorizacionPage({ params }: { params: Promise<{ 
                 onStartEdit={() => setEditingField("fecha_orden")}
                 onSave={() => handleGuardar()}
                 onCancel={() => setEditingField(null)}
+                saving={saving}
               >
                 <DatePicker
                   value={editForm.fecha_orden}
@@ -344,6 +355,7 @@ export default function DetalleAutorizacionPage({ params }: { params: Promise<{ 
                   onStartEdit={() => setEditingField("vigencia_dias")}
                   onSave={() => handleGuardar()}
                   onCancel={() => setEditingField(null)}
+                  saving={saving}
                 >
                   <div className="flex items-center gap-2 w-full">
                     <Input
@@ -372,6 +384,7 @@ export default function DetalleAutorizacionPage({ params }: { params: Promise<{ 
                   onStartEdit={() => setEditingField("fecha_envio_eps")}
                   onSave={() => handleGuardar()}
                   onCancel={() => setEditingField(null)}
+                  saving={saving}
                 >
                   <DatePicker
                     value={editForm.fecha_envio_eps}
@@ -391,6 +404,7 @@ export default function DetalleAutorizacionPage({ params }: { params: Promise<{ 
                 onStartEdit={() => setEditingField("numero_autorizacion")}
                 onSave={() => handleGuardar()}
                 onCancel={() => setEditingField(null)}
+                saving={saving}
               >
                 <Input
                   autoFocus
@@ -415,6 +429,7 @@ export default function DetalleAutorizacionPage({ params }: { params: Promise<{ 
                   onStartEdit={() => setEditingField("fecha_autorizacion")}
                   onSave={() => handleGuardar()}
                   onCancel={() => setEditingField(null)}
+                  saving={saving}
                 >
                   <DatePicker
                     value={editForm.fecha_autorizacion}
@@ -434,6 +449,7 @@ export default function DetalleAutorizacionPage({ params }: { params: Promise<{ 
                 onStartEdit={() => setEditingField("nombre_prestador")}
                 onSave={() => handleGuardar()}
                 onCancel={() => setEditingField(null)}
+                saving={saving}
               >
                 <Input
                   autoFocus
@@ -455,6 +471,7 @@ export default function DetalleAutorizacionPage({ params }: { params: Promise<{ 
                 onStartEdit={() => setEditingField("telefono_prestador")}
                 onSave={() => handleGuardar()}
                 onCancel={() => setEditingField(null)}
+                saving={saving}
               >
                 <Input
                   autoFocus
@@ -477,6 +494,7 @@ export default function DetalleAutorizacionPage({ params }: { params: Promise<{ 
                 onStartEdit={() => setEditingField("notas")}
                 onSave={() => handleGuardar()}
                 onCancel={() => setEditingField(null)}
+                saving={saving}
               >
                 <textarea
                   autoFocus
@@ -601,6 +619,7 @@ function PropRow({
   onStartEdit,
   onSave,
   onCancel,
+  saving,
   children,
 }: {
   icon: React.ElementType;
@@ -611,6 +630,7 @@ function PropRow({
   onStartEdit: () => void;
   onSave: () => void;
   onCancel: () => void;
+  saving?: boolean;
   children?: React.ReactNode;
 }) {
   return (
@@ -630,10 +650,11 @@ function PropRow({
             <div className="flex gap-1.5">
               <button
                 onClick={e => { e.stopPropagation(); onSave(); }}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white transition-all active:scale-95"
+                disabled={saving}
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white transition-all active:scale-95 disabled:opacity-60"
                 style={{ background: ACCENT }}
               >
-                <Check size={12} />Guardar
+                <Check size={12} />{saving ? "Guardando…" : "Guardar"}
               </button>
               <button
                 onClick={e => { e.stopPropagation(); onCancel(); }}

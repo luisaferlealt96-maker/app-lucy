@@ -1,5 +1,6 @@
 "use client";
 
+import { AvisoError, useAvisoError } from "@/components/ui/aviso-error";
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
@@ -40,6 +41,7 @@ function NuevoMedicamentoContent() {
   const [archivoFormula, setArchivoFormula] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
+  const { mensaje: avisoError, mostrarError } = useAvisoError();
 
   // Auto-asignar Mamita Lucy si no vino paciente por URL
   useEffect(() => {
@@ -84,7 +86,7 @@ function NuevoMedicamentoContent() {
     setSaving(true);
     const supabase = createClient();
 
-    const { data: med } = await supabase
+    const { data: med, error: insertError } = await supabase
       .from("medicamentos")
       .insert({
         paciente_id: form.paciente_id,
@@ -100,6 +102,12 @@ function NuevoMedicamentoContent() {
       .select()
       .single();
 
+    if (insertError || !med) {
+      setSaving(false);
+      mostrarError("No se pudo guardar el medicamento. Revisa tu conexión e inténtalo de nuevo.", insertError);
+      return;
+    }
+
     // Insertar entregas si hay más de una o si tienen fecha
     if (med && form.total_entregas >= 1) {
       const entregas = fechasEntregas.map((fecha, i) => ({
@@ -108,7 +116,12 @@ function NuevoMedicamentoContent() {
         fecha_programada: fecha || null,
         estado: "pendiente" as const,
       }));
-      await supabase.from("entregas_medicamento").insert(entregas);
+      const { error: entregasError } = await supabase.from("entregas_medicamento").insert(entregas);
+      if (entregasError) {
+        setSaving(false);
+        mostrarError("El medicamento se guardó, pero no las fechas de entrega. Ábrelo y agrégalas de nuevo.", entregasError);
+        return;
+      }
 
       // Si alguna entrega quedó sin fecha, avisar que está pendiente por agendar
       if (fechasEntregas.some(f => !f)) {
@@ -340,6 +353,7 @@ function NuevoMedicamentoContent() {
         </div>
 
         {/* Botón guardar */}
+        <AvisoError mensaje={avisoError} />
         <button
           type="button"
           onClick={handleSave}

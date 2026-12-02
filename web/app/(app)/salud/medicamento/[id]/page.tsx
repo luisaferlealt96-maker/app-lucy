@@ -18,6 +18,7 @@ import { estadoLimite } from "@/lib/utils/limite";
 import { NotasSeguimiento } from "@/components/ui/notas-seguimiento";
 import type { Medicamento, EntregaMedicamento } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
+import { AvisoError, useAvisoError } from "@/components/ui/aviso-error";
 import { fechaLocal } from "@/lib/utils/fecha";
 
 function formatFechaCorta(fecha: string | null) {
@@ -69,6 +70,7 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
   });
   const [savingEdit, setSavingEdit] = useState(false);
   const [savedEdit, setSavedEdit] = useState(false);
+  const { mensaje: avisoError, mostrarError } = useAvisoError();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -102,8 +104,11 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
     const path = await uploadArchivoMedicamento(file, med.id);
     if (path) {
       const supabase = createClient();
-      await supabase.from("medicamentos").update({ archivo_url: path }).eq("id", med.id);
-      await cargar();
+      const { error } = await supabase.from("medicamentos").update({ archivo_url: path }).eq("id", med.id);
+      if (error) mostrarError("La fórmula se subió pero no se pudo guardar. Inténtalo de nuevo.", error);
+      else await cargar();
+    } else {
+      mostrarError("No se pudo subir la fórmula. Revisa tu conexión e inténtalo de nuevo.");
     }
     setUploadingFormula(false);
   };
@@ -112,7 +117,8 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
     if (!med?.archivo_url) return;
     await deleteDocumento(med.archivo_url);
     const supabase = createClient();
-    await supabase.from("medicamentos").update({ archivo_url: null }).eq("id", med.id);
+    const { error } = await supabase.from("medicamentos").update({ archivo_url: null }).eq("id", med.id);
+    if (error) { mostrarError("No se pudo quitar la fórmula. Inténtalo de nuevo.", error); return; }
     await cargar();
   };
 
@@ -126,25 +132,28 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
     setShowEstadoMenu(false);
     if (!med) return;
     const supabase = createClient();
-    await supabase.from("medicamentos").update({ activo }).eq("id", med.id);
+    const { error } = await supabase.from("medicamentos").update({ activo }).eq("id", med.id);
+    if (error) { mostrarError("No se pudo cambiar el estado. Inténtalo de nuevo.", error); return; }
     setMed(m => m ? { ...m, activo } : m);
   };
 
   const marcarEntrega = async (entregaId: string) => {
     const supabase = createClient();
     const hoy = fechaLocal();
-    await supabase.from("entregas_medicamento")
+    const { error } = await supabase.from("entregas_medicamento")
       .update({ estado: "reclamada", fecha_reclamada: hoy })
       .eq("id", entregaId);
+    if (error) { mostrarError("No se pudo marcar la entrega como reclamada. Inténtalo de nuevo.", error); return; }
     await cargar();
   };
 
   const deshacerEntrega = async (entregaId: string) => {
     const supabase = createClient();
-    await supabase.from("entregas_medicamento")
+    const { error } = await supabase.from("entregas_medicamento")
       .update({ estado: "pendiente", fecha_reclamada: null })
       .eq("id", entregaId);
     setConfirmDeshacerId(null);
+    if (error) { mostrarError("No se pudo deshacer la entrega. Inténtalo de nuevo.", error); return; }
     await cargar();
   };
 
@@ -159,11 +168,12 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
     setSavingFechaEntrega(true);
     const supabase = createClient();
     const campo = editandoTipoFecha === "programada" ? "fecha_programada" : "fecha_reclamada";
-    await supabase.from("entregas_medicamento")
+    const { error } = await supabase.from("entregas_medicamento")
       .update({ [campo]: fechaEditEntrega || null })
       .eq("id", editandoEntregaId);
-    setEditandoEntregaId(null);
     setSavingFechaEntrega(false);
+    if (error) { mostrarError("No se pudo guardar la fecha. Inténtalo de nuevo.", error); return; }
+    setEditandoEntregaId(null);
     await cargar();
   };
 
@@ -184,7 +194,12 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
     setDeleting(true);
     const supabase = createClient();
     if (med.archivo_url) await deleteDocumento(med.archivo_url);
-    await supabase.from("medicamentos").delete().eq("id", id);
+    const { error } = await supabase.from("medicamentos").delete().eq("id", id);
+    if (error) {
+      setDeleting(false);
+      mostrarError("No se pudo eliminar. Inténtalo de nuevo.", error);
+      return;
+    }
     router.back();
   };
 
@@ -192,7 +207,7 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
     if (!med || !editForm.nombre.trim()) return;
     setSavingEdit(true);
     const supabase = createClient();
-    await supabase.from("medicamentos").update({
+    const { error } = await supabase.from("medicamentos").update({
       nombre: editForm.nombre.trim(),
       dosis: editForm.dosis.trim() || null,
       frecuencia: editForm.frecuencia.trim() || null,
@@ -202,6 +217,7 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
       notas: editForm.notas.trim() || null,
     }).eq("id", id);
     setSavingEdit(false);
+    if (error) { mostrarError("No se pudo guardar el cambio. Revisa tu conexión e inténtalo de nuevo.", error); return; }
     setSavedEdit(true);
     setEditingField(null);
     await cargar();
@@ -234,6 +250,7 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
 
   return (
     <div className="min-h-dvh bg-background pb-24" onClick={() => showEstadoMenu && setShowEstadoMenu(false)}>
+      <AvisoError mensaje={avisoError} />
 
       {/* Sticky top bar */}
       <div className="sticky top-0 z-20 bg-background/95 backdrop-blur-sm border-b border-border">
@@ -348,6 +365,7 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
                 onStartEdit={() => setEditingField("dosis")}
                 onSave={handleGuardarEdicion}
                 onCancel={() => setEditingField(null)}
+                saving={savingEdit}
               >
                 <Input
                   autoFocus
@@ -369,6 +387,7 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
                 onStartEdit={() => setEditingField("frecuencia")}
                 onSave={handleGuardarEdicion}
                 onCancel={() => setEditingField(null)}
+                saving={savingEdit}
               >
                 <Input
                   autoFocus
@@ -390,6 +409,7 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
                 onStartEdit={() => setEditingField("horas_toma")}
                 onSave={handleGuardarEdicion}
                 onCancel={() => setEditingField(null)}
+                saving={savingEdit}
               >
                 <div className="flex flex-col gap-2 w-full">
                   {editForm.horas_toma.length > 0 && (
@@ -432,6 +452,7 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
                 onStartEdit={() => setEditingField("fecha_inicio")}
                 onSave={handleGuardarEdicion}
                 onCancel={() => setEditingField(null)}
+                saving={savingEdit}
               >
                 <DatePicker
                   value={editForm.fecha_inicio}
@@ -450,6 +471,7 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
                 onStartEdit={() => setEditingField("fecha_limite")}
                 onSave={handleGuardarEdicion}
                 onCancel={() => setEditingField(null)}
+                saving={savingEdit}
               >
                 <DatePicker
                   value={editForm.fecha_limite}
@@ -468,6 +490,7 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
                 onStartEdit={() => setEditingField("notas")}
                 onSave={handleGuardarEdicion}
                 onCancel={() => setEditingField(null)}
+                saving={savingEdit}
               >
                 <Textarea
                   autoFocus
@@ -717,6 +740,7 @@ function PropRow({
   onStartEdit,
   onSave,
   onCancel,
+  saving,
   children,
 }: {
   icon: React.ElementType;
@@ -727,6 +751,7 @@ function PropRow({
   onStartEdit: () => void;
   onSave: () => void;
   onCancel: () => void;
+  saving?: boolean;
   children?: React.ReactNode;
 }) {
   return (
@@ -746,10 +771,11 @@ function PropRow({
             <div className="flex gap-1.5">
               <button
                 onClick={e => { e.stopPropagation(); onSave(); }}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white transition-all active:scale-95"
+                disabled={saving}
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white transition-all active:scale-95 disabled:opacity-60"
                 style={{ background: ACCENT }}
               >
-                <Check size={12} />Guardar
+                <Check size={12} />{saving ? "Guardando…" : "Guardar"}
               </button>
               <button
                 onClick={e => { e.stopPropagation(); onCancel(); }}

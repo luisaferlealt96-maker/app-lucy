@@ -629,18 +629,18 @@ function KanbanBoardView({
 
     if (type === "examen") {
       if (toCol === "ex-programados") {
-        await supabase.from("examenes").update({ fecha_solicitud: fechaLocal() }).eq("id", itemId);
+        { const { error } = await supabase.from("examenes").update({ fecha_solicitud: fechaLocal() }).eq("id", itemId); if (error) { console.error(error); avisarError("No se pudo mover el elemento. Inténtalo de nuevo."); return; } }
         refresh();
         return;
       }
       if (toCol === "ex-realizado") {
         const hoy = fechaLocal();
-        await supabase.from("examenes").update({ estado: "listo", fecha_realizacion: hoy }).eq("id", itemId);
+        { const { error } = await supabase.from("examenes").update({ estado: "listo", fecha_realizacion: hoy }).eq("id", itemId); if (error) { console.error(error); avisarError("No se pudo mover el elemento. Inténtalo de nuevo."); return; } }
         refresh();
         return;
       }
       if (toCol === "ex-por_agendar") {
-        await supabase.from("examenes").update({ fecha_solicitud: null, estado: "pendiente", fecha_realizacion: null }).eq("id", itemId);
+        { const { error } = await supabase.from("examenes").update({ fecha_solicitud: null, estado: "pendiente", fecha_realizacion: null }).eq("id", itemId); if (error) { console.error(error); avisarError("No se pudo mover el elemento. Inténtalo de nuevo."); return; } }
         refresh();
         return;
       }
@@ -648,12 +648,12 @@ function KanbanBoardView({
 
     if (type === "med") {
       if (toCol === "meds-inactivos") {
-        await supabase.from("medicamentos").update({ activo: false }).eq("id", itemId);
+        { const { error } = await supabase.from("medicamentos").update({ activo: false }).eq("id", itemId); if (error) { console.error(error); avisarError("No se pudo mover el elemento. Inténtalo de nuevo."); return; } }
         refresh();
         return;
       }
       if (toCol === "meds-por-reclamar" || toCol === "meds-activos") {
-        await supabase.from("medicamentos").update({ activo: true }).eq("id", itemId);
+        { const { error } = await supabase.from("medicamentos").update({ activo: true }).eq("id", itemId); if (error) { console.error(error); avisarError("No se pudo mover el elemento. Inténtalo de nuevo."); return; } }
         refresh();
         return;
       }
@@ -668,23 +668,23 @@ function KanbanBoardView({
         setAutorizaciones(data ?? []);
       };
       if (toCol === "auth-sin_gestionar") {
-        await supabase.from("autorizaciones_eps").update({ estado: "sin_gestionar" }).eq("id", itemId);
+        { const { error } = await supabase.from("autorizaciones_eps").update({ estado: "sin_gestionar" }).eq("id", itemId); if (error) { console.error(error); avisarError("No se pudo mover el elemento. Inténtalo de nuevo."); return; } }
         await refreshAuth();
         return;
       }
       if (toCol === "auth-en_tramite") {
-        await supabase.from("autorizaciones_eps").update({
+        { const { error } = await supabase.from("autorizaciones_eps").update({
           estado: "en_tramite",
           fecha_envio_eps: fechaLocal(),
-        }).eq("id", itemId);
+        }).eq("id", itemId); if (error) { console.error(error); avisarError("No se pudo mover la autorización. Inténtalo de nuevo."); return; } }
         await refreshAuth();
         return;
       }
       if (toCol === "auth-autorizada") {
-        await supabase.from("autorizaciones_eps").update({
+        { const { error } = await supabase.from("autorizaciones_eps").update({
           estado: "autorizada",
           fecha_autorizacion: fechaLocal(),
-        }).eq("id", itemId);
+        }).eq("id", itemId); if (error) { console.error(error); avisarError("No se pudo mover la autorización. Inténtalo de nuevo."); return; } }
         await refreshAuth();
         return;
       }

@@ -1,5 +1,6 @@
 "use client";
 
+import { AvisoError, useAvisoError } from "@/components/ui/aviso-error";
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
@@ -52,6 +53,7 @@ function NuevaAutorizacionContent() {
   });
   const [saving, setSaving] = useState(false);
   const [done,   setDone]   = useState(false);
+  const { mensaje: avisoError, mostrarError } = useAvisoError();
 
   useEffect(() => {
     if (!form.paciente_id) {
@@ -103,7 +105,7 @@ function NuevaAutorizacionContent() {
     setSaving(true);
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
-    await supabase.from("autorizaciones_eps").insert({
+    const { error: insertError } = await supabase.from("autorizaciones_eps").insert({
       paciente_id:     form.paciente_id,
       descripcion:     form.descripcion,
       tipo:            form.tipo,
@@ -117,6 +119,10 @@ function NuevaAutorizacionContent() {
       created_by:      user?.id ?? null,
     });
     setSaving(false);
+    if (insertError) {
+      mostrarError("No se pudo guardar la autorización. Revisa tu conexión e inténtalo de nuevo.", insertError);
+      return;
+    }
     setDone(true);
     setTimeout(() => router.push("/salud/autorizaciones"), 1200);
   };
@@ -378,6 +384,7 @@ function NuevaAutorizacionContent() {
               />
             </div>
 
+            <AvisoError mensaje={avisoError} />
             <button onClick={handleSave} disabled={!valido || saving || done}
               className="w-full h-14 rounded-2xl font-bold text-base text-white transition-all active:scale-[0.97] disabled:opacity-50 flex items-center justify-center gap-2"
               style={{ background: done ? "#22c55e" : "#C0546A" }}>

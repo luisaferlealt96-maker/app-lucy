@@ -167,7 +167,7 @@ Pendiente de esa revisión:
 - [ ] 23 errores de lint `react-hooks/set-state-in-effect` (cargas de datos en useEffect; migrar a un patrón de datos)
 - [ ] ~800 colores hex escritos directo en componentes → pasar a tokens CSS
 - [ ] Dividir páginas enormes (`salud/page.tsx` 2240 líneas, `cita/[id]` ~1250)
-- [ ] Revisar errores de escritura en exámenes, medicamentos, autorizaciones y configuración (solo citas lo hace hoy)
+- [x] Avisos de error en escrituras de exámenes, medicamentos, autorizaciones, perfil y kanban (componente `aviso-error.tsx`); quedan sin revisar notificaciones y notas de seguimiento
 - [ ] Revisión visual de pantallas internas a 375px con sesión real (no se pudo sin `.env.local`)
 
 ## Pendientes conocidos

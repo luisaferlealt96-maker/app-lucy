@@ -129,7 +129,11 @@ export default function ConfiguracionPage() {
     setInviteError(null);
     try {
       const supabase = createClient();
-      await supabase.from("miembros_familia").update({ email: editForm.email || null }).eq("id", editando.id);
+      const { error: emailError } = await supabase.from("miembros_familia").update({ email: editForm.email || null }).eq("id", editando.id);
+      if (emailError) {
+        setInviteError("No se pudo guardar el correo. Inténtalo de nuevo.");
+        return;
+      }
 
       const res = await fetch("/api/invitar", {
         method: "POST",
