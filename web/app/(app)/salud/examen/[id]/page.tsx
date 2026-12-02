@@ -24,6 +24,7 @@ import { useMiembros } from "@/hooks/useSalud";
 import { cn } from "@/lib/utils";
 import { AvisoError, useAvisoError } from "@/components/ui/aviso-error";
 import { fechaLocal } from "@/lib/utils/fecha";
+import { tituloLegible } from "@/lib/utils/texto";
 
 const TIPO_LABEL: Record<string, string> = {
   laboratorio: "Laboratorio",
@@ -408,7 +409,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
             </div>
           ) : (
             <button onClick={() => setEditingField("nombre")} className="text-left group flex items-start gap-2 w-full">
-              <h1 className="text-2xl font-extrabold text-foreground leading-tight">{examen.nombre}</h1>
+              <h1 className="text-2xl font-extrabold text-foreground leading-tight">{tituloLegible(examen.nombre)}</h1>
               <Edit3 size={14} className="mt-2 opacity-0 group-hover:opacity-30 transition-opacity text-muted-foreground shrink-0" />
             </button>
           )}

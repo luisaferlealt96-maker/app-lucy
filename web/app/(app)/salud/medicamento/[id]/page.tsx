@@ -446,7 +446,7 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
               <PropRow
                 icon={Calendar}
                 label="Desde"
-                value={med.fecha_inicio ? formatFechaCorta(med.fecha_inicio) : undefined}
+                value={med.fecha_inicio ? new Date(med.fecha_inicio + "T12:00:00").toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" }) : undefined}
                 placeholder="Sin fecha"
                 isEditing={editingField === "fecha_inicio"}
                 onStartEdit={() => setEditingField("fecha_inicio")}

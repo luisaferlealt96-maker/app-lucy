@@ -443,12 +443,12 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
                       if (e.key === "Escape") setEditingField(null);
                     }}
                   />
-                  <button onClick={() => handleGuardarEdicion("nombre")}
+                  <button onClick={() => handleGuardarEdicion("nombre")} aria-label="Guardar nombre"
                     className="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0"
                     style={{ background: ACCENT }}>
                     <Check size={15} />
                   </button>
-                  <button onClick={() => setEditingField(null)}
+                  <button onClick={() => setEditingField(null)} aria-label="Cancelar"
                     className="w-9 h-9 rounded-xl flex items-center justify-center border border-border shrink-0">
                     <X size={14} className="text-muted-foreground" />
                   </button>
@@ -853,7 +853,7 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
                                 style={{ background: ACCENT }}>
                                 <ExternalLink size={10} />Ver
                               </button>
-                              <button onClick={handleDeleteOrden}
+                              <button onClick={handleDeleteOrden} aria-label="Quitar orden médica"
                                 className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-black/10 transition-colors">
                                 <Trash2 size={12} className="text-muted-foreground" />
                               </button>

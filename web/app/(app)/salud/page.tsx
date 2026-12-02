@@ -24,6 +24,7 @@ import { useAbuelaData, useMiembros, calcularEdad } from "@/hooks/useSalud";
 import { formatFechaHora, fechaLocal, combinarFechaHora, mismoTexto } from "@/lib/utils/fecha";
 import { createClient } from "@/lib/supabase/client";
 import { LimiteBadge } from "@/components/ui/limite-badge";
+import { tituloLegible } from "@/lib/utils/texto";
 import { cn } from "@/lib/utils";
 import type { EntregaMedicamento, Cita, Medicamento, Examen, AutorizacionEPS } from "@/lib/supabase/types";
 
@@ -37,6 +38,13 @@ function formatFechaCorta(fecha: string) {
 function esVencida(fecha: string | null) {
   if (!fecha) return false;
   return new Date(fecha + "T23:59:59") < new Date();
+}
+
+/** Un medicamento está "por reclamar" si nunca se ha reclamado una entrega, o si tiene una entrega pendiente cuya fecha ya pasó. */
+function medPorReclamar(entregas: EntregaMedicamento[]) {
+  const nuncaReclamado = entregas.every(e => e.estado !== "reclamada");
+  const entregaVencida = entregas.some(e => e.estado === "pendiente" && esVencida(e.fecha_programada));
+  return nuncaReclamado || entregaVencida;
 }
 
 /* ─── page ───────────────────────────────────────────────────────── */
@@ -66,8 +74,8 @@ export default function SaludPage() {
   const citasCompletadas      = citasFiltradas.filter(c => c.estado === "completada");
   const citasActivas          = citasFiltradas.filter(c => c.estado !== "completada" && c.estado !== "cancelada");
   const medsActivos           = medicamentos.filter(m => m.activo);
-  const medsPorReclamar       = medsActivos.filter(m => (m.entregas_medicamento ?? []).every(e => e.estado !== "reclamada"));
-  const medsConEntregas       = medsActivos.filter(m => (m.entregas_medicamento ?? []).some(e => e.estado === "reclamada"));
+  const medsPorReclamar       = medsActivos.filter(m => medPorReclamar(m.entregas_medicamento ?? []));
+  const medsConEntregas       = medsActivos.filter(m => !medPorReclamar(m.entregas_medicamento ?? []));
 
   const nuevaCitaHref  = `/salud/nueva-cita${abuelaId ? `?paciente=${abuelaId}` : ""}`;
   const nuevoMedHref   = `/salud/nuevo-medicamento${abuelaId ? `?paciente=${abuelaId}` : ""}`;
@@ -176,13 +184,13 @@ export default function SaludPage() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button onClick={() => setSearchOpen(true)}
-                className="w-9 h-9 rounded-xl bg-white/60 flex items-center justify-center active:scale-95 transition-transform"
+              <button onClick={() => setSearchOpen(true)} aria-label="Buscar"
+                className="w-11 h-11 rounded-xl bg-white/60 flex items-center justify-center active:scale-95 transition-transform"
               >
                 <Search size={16} color="#C0546A" />
               </button>
-              <Link href={nuevaCitaHref}
-                className="w-9 h-9 rounded-xl bg-white/60 flex items-center justify-center active:scale-95 transition-transform"
+              <Link href={nuevaCitaHref} aria-label="Nueva cita"
+                className="w-11 h-11 rounded-xl bg-white/60 flex items-center justify-center active:scale-95 transition-transform"
                 style={{ color: "#C0546A" }}
               >
                 <Plus size={16} strokeWidth={2.5} />
@@ -1258,7 +1266,7 @@ function MedicamentoCard({ med, index, marcarEntregaReclamada }: {
 }) {
   const entregas = med.entregas_medicamento ?? [];
   const reclamadas = entregas.filter(e => e.estado === "reclamada").length;
-  const porReclamar = med.activo && reclamadas === 0;
+  const porReclamar = med.activo && medPorReclamar(entregas);
   const proxima = entregas.find(e => e.estado === "pendiente" && e.fecha_programada);
   const dotColor = !med.activo ? "#9ca3af" : porReclamar ? "#e65100" : "#22c55e";
   const topBar  = !med.activo ? "#9ca3af" : porReclamar ? "#e65100" : "#2E7D6A";
@@ -1436,7 +1444,7 @@ function MobileMedsList({ medicamentos, medsPorReclamar, medsConEntregas, loadin
   const MedCard = ({ med, index }: { med: Medicamento; index: number }) => {
     const entregas = med.entregas_medicamento ?? [];
     const reclamadas = entregas.filter(e => e.estado === "reclamada").length;
-    const porReclamar = med.activo && reclamadas === 0;
+    const porReclamar = med.activo && medPorReclamar(entregas);
     const proxima = entregas.find(e => e.estado === "pendiente" && e.fecha_programada);
     const dotColor = !med.activo ? "#9ca3af" : porReclamar ? "#e65100" : "#22c55e";
     return (
@@ -1600,7 +1608,7 @@ function ExamenCard({ examen, index }: { examen: Examen; index: number }) {
                   style={{ background: accentBg, color: accentColor }}>
                   {TIPO_LABEL[examen.tipo] ?? examen.tipo}
                 </span>
-                <p className="font-bold text-sm text-foreground leading-tight mt-1">{examen.nombre}</p>
+                <p className="font-bold text-sm text-foreground leading-tight mt-1 line-clamp-2">{tituloLegible(examen.nombre)}</p>
               </div>
               {tieneArchivos && (
                 <div className="flex gap-0.5 shrink-0 mt-0.5">
