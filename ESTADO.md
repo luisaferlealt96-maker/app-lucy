@@ -175,6 +175,6 @@ Pendiente de esa revisión:
 - [x] Migraciones 003 y 004 aplicadas en Supabase; Edge Function `notificar-citas` redesplegada (2026-10-24)
 - [ ] Probar en real que un apoyo recibe el WhatsApp
 - [ ] `telefono` en `miembros_familia` — columna agregada manualmente vía SQL (no está en migración)
-- [ ] Columnas extras (`tipo_sangre`, `peso`, `altura`, `alergias`, `condiciones`) — verificar si existen en DB
+- [ ] Columnas de salud de la paciente (`tipo_sangre`, `peso`, `altura`, `alergias`, `condiciones`): no estaban en ninguna migración; se creó `008_datos_salud_paciente.sql` — falta correrla en el SQL Editor de Supabase de la app (ver README)
 - [ ] Supabase MCP apunta al proyecto incorrecto (Calmazen) — migraciones y Edge Functions se hacen via CLI o dashboard
 - [ ] Finanzas y Administrativo: sin construir, sin prioridad definida

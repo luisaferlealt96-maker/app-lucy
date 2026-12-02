@@ -25,6 +25,7 @@ import { formatFechaHora, fechaLocal, combinarFechaHora, mismoTexto } from "@/li
 import { createClient } from "@/lib/supabase/client";
 import { LimiteBadge } from "@/components/ui/limite-badge";
 import { tituloLegible } from "@/lib/utils/texto";
+import { AvisoError, useAvisoError } from "@/components/ui/aviso-error";
 import { cn } from "@/lib/utils";
 import type { EntregaMedicamento, Cita, Medicamento, Examen, AutorizacionEPS } from "@/lib/supabase/types";
 
@@ -52,6 +53,7 @@ function medPorReclamar(entregas: EntregaMedicamento[]) {
 export default function SaludPage() {
   const { abuelaId, abuela, citas, medicamentos, examenes, loading, refresh, marcarEntregaReclamada } = useAbuelaData();
   const { miembros } = useMiembros();
+  const { mensaje: errorDatos, mostrarError: mostrarErrorDatos } = useAvisoError();
 
   // ── Filtro "mis asignaciones" ─────────────────────────────────────
   const [filtrarMis, setFiltrarMis] = useState(false);
@@ -149,13 +151,18 @@ export default function SaludPage() {
     if (!abuelaId) return;
     setSavingDatos(true);
     const supabase = createClient();
-    await supabase.from("miembros_familia").update({
+    const { error } = await supabase.from("miembros_familia").update({
       tipo_sangre: datosForm.tipo_sangre || null,
       peso:        datosForm.peso  ? parseFloat(datosForm.peso)  : null,
       altura:      datosForm.altura ? parseFloat(datosForm.altura) : null,
       alergias:    datosForm.alergias    || null,
       condiciones: datosForm.condiciones || null,
     }).eq("id", abuelaId);
+    if (error) {
+      setSavingDatos(false);
+      mostrarErrorDatos("No se pudieron guardar los datos de salud. Inténtalo de nuevo.", error);
+      return;
+    }
     await refresh();
     setSavingDatos(false);
     setEditingDatos(false);
@@ -163,6 +170,7 @@ export default function SaludPage() {
 
   return (
     <div className="min-h-dvh bg-background pb-28 lg:pb-0">
+      <AvisoError mensaje={errorDatos} />
 
       {/* ═══ MOBILE ═══════════════════════════════════════════════════ */}
       <div className="lg:hidden">
