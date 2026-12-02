@@ -75,7 +75,7 @@ export default function AdministrativoPage() {
                 </div>
                 {prop.tasks > 0 && (
                   <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
-                    <span className="text-[11px] font-bold text-white">{prop.tasks}</span>
+                    <span className="text-xs font-bold text-white">{prop.tasks}</span>
                   </div>
                 )}
               </motion.button>

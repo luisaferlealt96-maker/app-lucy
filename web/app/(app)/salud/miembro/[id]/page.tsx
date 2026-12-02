@@ -2,7 +2,7 @@
 
 import { use } from "react";
 import { motion } from "motion/react";
-import { ArrowLeft, Plus, Calendar, Pill, FlaskConical, ChevronRight, Clock, Circle, MapPin, FileText } from "lucide-react";
+import { ArrowLeft, Plus, Calendar, Pill, FlaskConical, ChevronRight, Clock, Circle, MapPin } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -105,7 +105,7 @@ export default function MiembroSaludPage({ params }: { params: Promise<{ id: str
                             {cita.medico && <p className="text-xs text-muted-foreground">{cita.medico}</p>}
                           </div>
                           <span className={cn(
-                            "text-[11px] font-semibold px-2.5 py-0.5 rounded-full",
+                            "text-xs font-semibold px-2.5 py-0.5 rounded-full",
                             cita.estado === "pendiente" ? "bg-pillar-salud text-[#C0546A]" :
                             cita.estado === "completada" ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-500"
                           )}>
@@ -164,7 +164,7 @@ export default function MiembroSaludPage({ params }: { params: Promise<{ id: str
                           </div>
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <span className={cn("text-[11px] font-semibold px-2 py-0.5 rounded-full", med.activo ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-500")}>
+                          <span className={cn("text-xs font-semibold px-2 py-0.5 rounded-full", med.activo ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-500")}>
                             {med.activo ? "Activo" : "Inactivo"}
                           </span>
                           <ChevronRight size={13} className="text-muted-foreground" />
@@ -176,7 +176,7 @@ export default function MiembroSaludPage({ params }: { params: Promise<{ id: str
                       {med.horas_toma && med.horas_toma.length > 0 && (
                         <div className="flex gap-1.5 mt-2 ml-4 flex-wrap">
                           {med.horas_toma.map(h => (
-                            <span key={h} className="bg-pillar-salud text-[#C0546A] text-[11px] font-semibold px-2 py-0.5 rounded-full">{h}</span>
+                            <span key={h} className="bg-pillar-salud text-[#C0546A] text-xs font-semibold px-2 py-0.5 rounded-full">{h}</span>
                           ))}
                         </div>
                       )}
@@ -223,7 +223,7 @@ export default function MiembroSaludPage({ params }: { params: Promise<{ id: str
                           {(ex.archivo_orden_url || ex.archivo_resultado_url) && (
                             <ChevronRight size={13} className="text-muted-foreground" />
                           )}
-                          <span className={cn("text-[11px] font-semibold px-2.5 py-0.5 rounded-full", ESTADO_EXAMEN_COLOR[ex.estado])}>
+                          <span className={cn("text-xs font-semibold px-2.5 py-0.5 rounded-full", ESTADO_EXAMEN_COLOR[ex.estado])}>
                             {ex.estado === "en_proceso" ? "En proceso" : ex.estado.charAt(0).toUpperCase() + ex.estado.slice(1)}
                           </span>
                         </div>

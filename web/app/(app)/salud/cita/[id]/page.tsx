@@ -427,7 +427,7 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
           <>
             {/* Title block */}
             <div className="pt-5 pb-2">
-              <p className="text-[11px] font-bold tracking-widest uppercase mb-1" style={{ color: ACCENT }}>
+              <p className="text-xs font-bold tracking-widest uppercase mb-1" style={{ color: ACCENT }}>
                 {cita?.especialidad}
               </p>
               {editingField === "nombre" ? (
@@ -524,7 +524,7 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
 
                 {/* Properties card */}
                 <div className="bg-card rounded-xl border border-border p-4">
-                  <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2">Detalles</p>
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Detalles</p>
                   <div className="-mx-1 flex flex-col divide-y divide-border">
 
                 {/* Especialidad */}
@@ -536,6 +536,7 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
                   onStartEdit={() => setEditingField("especialidad")}
                   onSave={() => handleGuardarEdicion("especialidad")}
                   onCancel={() => setEditingField(null)}
+                  saving={savingEdit}
                 >
                   <div className="flex flex-col gap-1.5 w-full">
                     <Select
@@ -568,19 +569,32 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
                 {/* Fecha */}
                 <PropRow
                   icon={Calendar}
-                  label="Fecha"
-                  value={fecha !== "Sin fecha asignada" ? fecha : undefined}
+                  label="Fecha y hora"
+                  value={fecha !== "Sin fecha asignada" ? [fecha, hora].filter(Boolean).join(" · ") : undefined}
                   placeholder="Sin fecha"
                   isEditing={editingField === "fecha"}
                   onStartEdit={() => setEditingField("fecha")}
                   onSave={() => handleGuardarEdicion("fecha")}
                   onCancel={() => setEditingField(null)}
+                  saving={savingEdit}
                 >
-                  <DatePicker
-                    value={editForm.fecha}
-                    onChange={val => setEditForm(f => ({ ...f, fecha: val }))}
-                    className="rounded-lg border-border bg-card h-9 w-full"
-                  />
+                  <div className="flex flex-col gap-1.5 w-full">
+                    <DatePicker
+                      value={editForm.fecha}
+                      onChange={val => setEditForm(f => ({ ...f, fecha: val }))}
+                      className="rounded-lg border-border bg-card h-9 w-full"
+                    />
+                    <Input
+                      type="time"
+                      aria-label="Hora de la cita"
+                      value={editForm.hora}
+                      onChange={e => setEditForm(f => ({ ...f, hora: e.target.value }))}
+                      className="h-9 rounded-lg border-border bg-card"
+                    />
+                    {editForm.fecha && !editForm.hora && (
+                      <p className="text-xs text-muted-foreground">Sin hora se guardará a las 9:00 a. m.</p>
+                    )}
+                  </div>
                 </PropRow>
 
                 {/* Plazo para pedir la cita */}
@@ -594,6 +608,7 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
                     onStartEdit={() => setEditingField("fecha_limite")}
                     onSave={() => handleGuardarEdicion("fecha_limite")}
                     onCancel={() => setEditingField(null)}
+                    saving={savingEdit}
                   >
                     <DatePicker
                       value={editForm.fecha_limite}
@@ -602,27 +617,6 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
                     />
                   </PropRow>
                 )}
-
-                {/* Hora */}
-                <PropRow
-                  icon={Clock}
-                  label="Hora"
-                  value={hora || undefined}
-                  placeholder="Sin hora"
-                  isEditing={editingField === "hora"}
-                  onStartEdit={() => setEditingField("hora")}
-                  onSave={() => handleGuardarEdicion("hora")}
-                  onCancel={() => setEditingField(null)}
-                >
-                  <Input
-                    type="time"
-                    autoFocus
-                    value={editForm.hora}
-                    onChange={e => setEditForm(f => ({ ...f, hora: e.target.value }))}
-                    className="h-9 rounded-lg border-border bg-card"
-                    onKeyDown={e => { if (e.key === "Enter") handleGuardarEdicion("hora"); }}
-                  />
-                </PropRow>
 
                 {/* Médico */}
                 <PropRow
@@ -634,6 +628,7 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
                   onStartEdit={() => setEditingField("medico")}
                   onSave={() => handleGuardarEdicion("medico")}
                   onCancel={() => setEditingField(null)}
+                  saving={savingEdit}
                 >
                   <Input
                     autoFocus
@@ -658,6 +653,7 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
                   onStartEdit={() => setEditingField("lugar")}
                   onSave={() => handleGuardarEdicion("lugar")}
                   onCancel={() => setEditingField(null)}
+                  saving={savingEdit}
                   mapsLink={cita?.lugar ? `https://maps.google.com/?q=${encodeURIComponent(cita.lugar)}` : undefined}
                 >
                   <div className="flex flex-col gap-1.5 w-full">
@@ -688,6 +684,7 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
                   onStartEdit={() => setEditingField("prestador")}
                   onSave={() => handleGuardarEdicion("prestador")}
                   onCancel={() => setEditingField(null)}
+                  saving={savingEdit}
                 >
                   <div className="flex flex-col gap-1.5 w-full">
                     <Input
@@ -720,6 +717,7 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
                   onStartEdit={() => setEditingField("acompanante")}
                   onSave={() => handleGuardarEdicion("acompanante")}
                   onCancel={() => setEditingField(null)}
+                  saving={savingEdit}
                 >
                   <Select
                     value={editForm.acompanante_id}
@@ -757,7 +755,7 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
                     className="flex items-center gap-2 w-full py-3 px-4 hover:bg-muted/40 transition-colors text-left"
                   >
                     <Shield size={13} className="text-muted-foreground" />
-                    <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground flex-1">
+                    <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex-1">
                       Autorización EPS
                     </span>
                     {openAuth
@@ -781,7 +779,7 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
                                 <div className="flex items-center justify-between mb-0.5">
                                   <div className="flex items-center gap-1.5">
                                     <Check size={12} color="#2e7d32" strokeWidth={2.5} />
-                                    <p className="text-[11px] font-bold uppercase tracking-wide" style={{ color: "#2e7d32" }}>
+                                    <p className="text-xs font-bold uppercase tracking-wide" style={{ color: "#2e7d32" }}>
                                       Aprobada
                                     </p>
                                   </div>
@@ -822,7 +820,7 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
                     className="flex items-center gap-2 w-full py-3 px-4 hover:bg-muted/40 transition-colors text-left"
                   >
                     <FileText size={13} className="text-muted-foreground" />
-                    <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground flex-1">
+                    <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex-1">
                       Orden / referencia
                     </span>
                     {openOrden
@@ -896,7 +894,7 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
                 {/* Audio de la cita */}
                 {audioSignedUrl && (
                   <div className="bg-card rounded-xl border border-border p-4">
-                    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-1.5">
                       <Mic size={12} />Nota de voz
                     </p>
                     <div className="rounded-xl border p-3" style={{ background: "#F9F4FF", borderColor: "#C0546A30" }}>
@@ -1013,7 +1011,7 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
                 {/* Notas previas */}
                 {cita?.notas_pre && (
                   <div className="bg-card rounded-xl border border-border p-4">
-                    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2">
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">
                       Notas previas
                     </p>
                     <p className="text-sm text-foreground">{cita.notas_pre}</p>
@@ -1023,7 +1021,7 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
                 {/* Notas post-cita */}
                 <div className="bg-card rounded-xl border border-border p-4">
                   <div className="flex items-center justify-between mb-3">
-                    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
                       <FileText size={12} />Notas de la cita
                     </p>
                     {!editandoNotas && (
@@ -1039,7 +1037,7 @@ export default function DetalleCitaPage({ params }: { params: Promise<{ id: stri
 
                   {editandoNotas ? (
                     <div className="flex flex-col gap-3">
-                      <div className="flex rounded-lg overflow-hidden border border-border text-[11px] font-semibold self-start">
+                      <div className="flex rounded-lg overflow-hidden border border-border text-xs font-semibold self-start">
                         <button type="button"
                           onClick={() => { setNotasMode("texto"); setAudioPostBlob(null); }}
                           className="px-3 py-1.5 transition-colors"
@@ -1213,6 +1211,7 @@ function PropRow({
   onStartEdit,
   onSave,
   onCancel,
+  saving,
   mapsLink,
   children,
 }: {
@@ -1225,6 +1224,7 @@ function PropRow({
   onStartEdit: () => void;
   onSave: () => void;
   onCancel: () => void;
+  saving?: boolean;
   mapsLink?: string;
   children?: React.ReactNode;
 }) {
@@ -1248,10 +1248,11 @@ function PropRow({
             <div className="flex gap-1.5">
               <button
                 onClick={e => { e.stopPropagation(); onSave(); }}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white transition-all active:scale-95"
+                disabled={saving}
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white transition-all active:scale-95 disabled:opacity-60"
                 style={{ background: ACCENT }}
               >
-                <Check size={12} />Guardar
+                <Check size={12} />{saving ? "Guardando…" : "Guardar"}
               </button>
               <button
                 onClick={e => { e.stopPropagation(); onCancel(); }}
@@ -1276,7 +1277,7 @@ function PropRow({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={e => e.stopPropagation()}
-                className="flex items-center gap-0.5 text-[11px] font-bold px-2 py-1 rounded-lg shrink-0 transition-colors hover:opacity-80"
+                className="flex items-center gap-0.5 text-xs font-bold px-2 py-1 rounded-lg shrink-0 transition-colors hover:opacity-80"
                 style={{ background: "#E8F5E9", color: "#2e7d32" }}
               >
                 <ExternalLink size={10} />

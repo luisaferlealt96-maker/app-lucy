@@ -118,7 +118,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
 
   const handleUpload = async (file: File, tipo: "orden" | "resultado") => {
     if (!examen) return;
-    tipo === "orden" ? setUploadingOrden(true) : setUploadingResultado(true);
+    if (tipo === "orden") setUploadingOrden(true); else setUploadingResultado(true);
     const path = await uploadDocumentoMedico(file, examen.id, tipo);
     if (path) {
       const supabase = createClient();
@@ -128,7 +128,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
       await supabase.from("examenes").update(updates).eq("id", examen.id);
       await cargar();
     }
-    tipo === "orden" ? setUploadingOrden(false) : setUploadingResultado(false);
+    if (tipo === "orden") setUploadingOrden(false); else setUploadingResultado(false);
   };
 
   const handleDelete = async (tipo: "orden" | "resultado") => {
@@ -347,19 +347,19 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
               </Select>
               <div className="flex gap-1.5">
                 <button onClick={() => handleGuardarEdicion("tipo")}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold text-white"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-white"
                   style={{ background: ACCENT }}>
                   <Check size={11} />Guardar
                 </button>
                 <button onClick={() => setEditingField(null)}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-border text-muted-foreground">
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border border-border text-muted-foreground">
                   <X size={11} />Cancelar
                 </button>
               </div>
             </div>
           ) : (
             <button onClick={() => setEditingField("tipo")} className="inline-flex mb-1.5">
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-md" style={{ background: ACCENT + "22", color: ACCENT }}>
+              <span className="text-xs font-bold px-2 py-0.5 rounded-md" style={{ background: ACCENT + "22", color: ACCENT }}>
                 {TIPO_LABEL[examen.tipo] ?? examen.tipo}
               </span>
             </button>
@@ -434,7 +434,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
 
           {/* Properties card */}
           <div className="bg-card rounded-xl border border-border p-4">
-            <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2">Detalles</p>
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Detalles</p>
             <div className="-mx-1 flex flex-col divide-y divide-border">
 
               {/* Especialidad */}
@@ -637,7 +637,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
                 <div className="flex items-center justify-between mb-0.5">
                   <div className="flex items-center gap-1.5">
                     <Shield size={13} color="#2e7d32" strokeWidth={2.5} />
-                    <p className="text-[11px] font-bold uppercase tracking-wide" style={{ color: "#2e7d32" }}>
+                    <p className="text-xs font-bold uppercase tracking-wide" style={{ color: "#2e7d32" }}>
                       Autorización EPS aprobada
                     </p>
                   </div>
@@ -670,7 +670,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
           {/* Documentos card */}
           <div className="bg-card rounded-xl border border-border p-4 flex flex-col gap-4">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-2">Orden médica</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">Orden médica</p>
               <PDFSlot
                 label="Orden médica"
                 storagePath={examen.archivo_orden_url}
@@ -683,7 +683,7 @@ export default function ExamenDetailPage({ params }: { params: Promise<{ id: str
               />
             </div>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-2">Resultado</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">Resultado</p>
               <PDFSlot
                 label="Resultado"
                 storagePath={examen.archivo_resultado_url}
@@ -924,7 +924,7 @@ function PropRow({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={e => e.stopPropagation()}
-                className="flex items-center gap-0.5 text-[11px] font-bold px-2 py-1 rounded-lg shrink-0 transition-colors hover:opacity-80"
+                className="flex items-center gap-0.5 text-xs font-bold px-2 py-1 rounded-lg shrink-0 transition-colors hover:opacity-80"
                 style={{ background: "#E8F5E9", color: "#2e7d32" }}
               >
                 <ExternalLink size={10} />

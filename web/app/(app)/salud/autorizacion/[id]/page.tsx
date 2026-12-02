@@ -221,7 +221,7 @@ export default function DetalleAutorizacionPage({ params }: { params: Promise<{ 
       <div className="max-w-5xl mx-auto px-4">
         {/* Title block */}
         <div className="pt-5 pb-2">
-          <p className="text-[11px] font-bold tracking-widest uppercase mb-1" style={{ color: ACCENT }}>
+          <p className="text-xs font-bold tracking-widest uppercase mb-1" style={{ color: ACCENT }}>
             {TIPO_LABELS[auth?.tipo ?? "examen"]}
           </p>
           {editingField === "descripcion" ? (
@@ -310,7 +310,7 @@ export default function DetalleAutorizacionPage({ params }: { params: Promise<{ 
 
           {/* Properties card */}
           <div className="bg-card rounded-xl border border-border p-4">
-            <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2">Detalles</p>
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Detalles</p>
             <div className="-mx-1 flex flex-col divide-y divide-border">
 
               {/* Fecha de la orden */}
@@ -564,7 +564,7 @@ export default function DetalleAutorizacionPage({ params }: { params: Promise<{ 
           {/* Barra de vigencia visual */}
           {auth?.fecha_orden && (
             <div className="rounded-xl border border-border bg-card p-4">
-              <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-3">Vigencia de la orden</p>
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3">Vigencia de la orden</p>
               <div className="flex items-center gap-3">
                 <div className="flex-1 h-2 rounded-full bg-secondary overflow-hidden">
                   <div

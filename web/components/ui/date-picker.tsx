@@ -61,7 +61,7 @@ function MiniCalendar({
       {/* Weekday headers */}
       <div className="grid grid-cols-7 mb-1">
         {DAYS.map(d => (
-          <div key={d} className="text-center text-[10px] font-extrabold text-gray-400 uppercase py-1">{d}</div>
+          <div key={d} className="text-center text-xs font-extrabold text-gray-400 uppercase py-1">{d}</div>
         ))}
       </div>
 

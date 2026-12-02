@@ -312,7 +312,7 @@ function DatoChip({
       style={{ background: bg }}>
       {icon}
       <p className="text-base font-extrabold text-foreground leading-none">{value}</p>
-      <p className="text-[11px] text-muted-foreground font-medium leading-tight">{label}</p>
+      <p className="text-xs text-muted-foreground font-medium leading-tight">{label}</p>
     </button>
   );
 }

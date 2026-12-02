@@ -190,7 +190,7 @@ export default function InicioPage() {
                             {fechaStr && (
                               <div className="flex items-center gap-1 bg-pillar-salud rounded-full px-2.5 py-1 shrink-0">
                                 <Calendar size={11} color="#C0546A" />
-                                <span className="text-[11px] font-semibold capitalize" style={{ color: "#C0546A" }}>{fechaStr}</span>
+                                <span className="text-xs font-semibold capitalize" style={{ color: "#C0546A" }}>{fechaStr}</span>
                               </div>
                             )}
                           </div>
@@ -297,7 +297,7 @@ export default function InicioPage() {
                   <p className="font-bold text-[15px]" style={{ color: pillar.accentHex }}>{pillar.label}</p>
                   {pillar.proximamente ? (
                     <span className="inline-flex items-center gap-1 bg-white/60 rounded-full px-2 py-0.5 mt-0.5">
-                      <span className="text-[11px] font-bold" style={{ color: pillar.accentHex }}>Próximamente</span>
+                      <span className="text-xs font-bold" style={{ color: pillar.accentHex }}>Próximamente</span>
                     </span>
                   ) : (
                     <p className="text-[13px] mt-0.5 font-semibold" style={{ color: pillar.accentHex }}>{pillar.stat}</p>
@@ -353,7 +353,7 @@ export default function InicioPage() {
                         {fechaStr && (
                           <div className="flex items-center gap-1 bg-pillar-salud rounded-full px-2.5 py-1 shrink-0">
                             <Calendar size={11} color="#C0546A" />
-                            <span className="text-[11px] font-semibold capitalize" style={{ color: "#C0546A" }}>{fechaStr}</span>
+                            <span className="text-xs font-semibold capitalize" style={{ color: "#C0546A" }}>{fechaStr}</span>
                           </div>
                         )}
                       </div>

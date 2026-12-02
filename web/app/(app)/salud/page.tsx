@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import {
   Heart, Plus, Calendar, Pill, FlaskConical, Clock, Circle,
   Check, Package, MapPin, Mic, User, Activity, X, FileText,
-  ChevronLeft, ChevronRight, LayoutGrid, Pencil, Search, ExternalLink, Shield,
+  ChevronLeft, ChevronRight, LayoutGrid, Pencil, Search, Shield,
   ChevronDown, Download, UserCheck,
 } from "lucide-react";
 import Link from "next/link";
@@ -25,7 +25,7 @@ import { formatFechaHora, fechaLocal, combinarFechaHora } from "@/lib/utils/fech
 import { createClient } from "@/lib/supabase/client";
 import { LimiteBadge } from "@/components/ui/limite-badge";
 import { cn } from "@/lib/utils";
-import type { EntregaMedicamento, Cita, Medicamento, Examen, MiembroFamilia, AutorizacionEPS } from "@/lib/supabase/types";
+import type { EntregaMedicamento, Cita, Medicamento, Examen, AutorizacionEPS } from "@/lib/supabase/types";
 
 /* ─── utils ─────────────────────────────────────────────────────── */
 
@@ -201,7 +201,7 @@ export default function SaludPage() {
                 <Icon size={16} color="#C0546A" strokeWidth={2} className="shrink-0" />
                 <div>
                   <p className="text-xl font-extrabold text-foreground leading-none">{value}</p>
-                  <p className="text-[10px] text-muted-foreground font-medium mt-0.5">{label}</p>
+                  <p className="text-xs text-muted-foreground font-medium mt-0.5">{label}</p>
                 </div>
               </motion.button>
             ))}
@@ -264,7 +264,7 @@ export default function SaludPage() {
                   {currentMiembroId && (
                     <button
                       onClick={() => setFiltrarMis(f => !f)}
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all"
+                      className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border transition-all"
                       style={filtrarMis
                         ? { background: "#9B8EC4", color: "#fff", borderColor: "#9B8EC4" }
                         : { background: "transparent", color: "var(--muted-foreground)", borderColor: "var(--border)" }}
@@ -544,7 +544,7 @@ function diasRestantesAuth(fechaOrden: string, vigencia = 120): number {
 
 function KanbanBoardView({
   citas, citasPendienteAgendar, citasAgendadas, citasCompletadas,
-  medicamentos, medsActivos, medsPorReclamar, medsConEntregas, examenes,
+  medicamentos, medsPorReclamar, medsConEntregas, examenes,
   autorizaciones, loadingAuth, setAutorizaciones,
   loading, refresh,
   nuevaCitaHref, nuevoMedHref, nuevoExHref, nuevoAuthHref,
@@ -792,7 +792,7 @@ function KanbanBoardView({
                 >
                   <Icon size={14} strokeWidth={2} />
                   {b.label}
-                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center"
+                  <span className="text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center"
                     style={active
                       ? { background: b.accent + "25", color: b.accent }
                       : { background: "#f3f4f6", color: "#6b7280" }}>
@@ -804,7 +804,7 @@ function KanbanBoardView({
             {(activeBoard !== "citas" || citasView === "kanban") && (
               <>
                 <div className="w-px h-5 bg-border mx-1" />
-                <p className="hidden xl:block text-[11px] text-muted-foreground px-2 select-none">Arrastra para mover</p>
+                <p className="hidden xl:block text-xs text-muted-foreground px-2 select-none">Arrastra para mover</p>
               </>
             )}
             {onToggleFiltrar && (activeBoard === "citas" || activeBoard === "examenes") && (
@@ -1132,7 +1132,7 @@ function KanbanColumn({
         <div className="flex items-center gap-2">
           <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: color }} />
           <span className="text-sm font-bold text-foreground">{title}</span>
-          <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full"
+          <span className="text-xs font-bold px-1.5 py-0.5 rounded-full"
             style={{ background: color + "22", color }}>
             {loading ? "…" : count}
           </span>
@@ -1164,7 +1164,7 @@ function KanbanColumn({
 function StatChip({ label, value, color, bg }: { label: string; value: string; color: string; bg: string }) {
   return (
     <div className="flex flex-col items-center px-3 py-1.5 rounded-lg" style={{ background: bg }}>
-      <span className="text-[10px] text-muted-foreground font-medium">{label}</span>
+      <span className="text-xs text-muted-foreground font-medium">{label}</span>
       <span className="text-xs font-bold leading-tight" style={{ color }}>{value}</span>
     </div>
   );
@@ -1187,10 +1187,10 @@ function CitaCard({ cita, index, authVinculada }: { cita: Cita; index: number; a
                   {cita.nombre ?? cita.especialidad}
                 </p>
                 {cita.nombre && (
-                  <span className="text-[10px] font-semibold text-muted-foreground">{cita.especialidad}</span>
+                  <span className="text-xs font-semibold text-muted-foreground">{cita.especialidad}</span>
                 )}
               </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap"
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap"
                 style={{ background: accentBg, color: accentColor }}>
                 {porAgendar ? "⏳ Por agendar" : "Próxima"}
               </span>
@@ -1200,7 +1200,7 @@ function CitaCard({ cita, index, authVinculada }: { cita: Cita; index: number; a
             {authVinculada?.numero_autorizacion && (
               <div className="flex items-center gap-1 mt-1.5 px-2 py-1 rounded-lg" style={{ background: "#E8F5E9" }}>
                 <Shield size={10} style={{ color: "#2e7d32" }} />
-                <span className="text-[10px] font-bold" style={{ color: "#2e7d32" }}>
+                <span className="text-xs font-bold" style={{ color: "#2e7d32" }}>
                   Auth N° {authVinculada.numero_autorizacion}
                 </span>
               </div>
@@ -1210,15 +1210,15 @@ function CitaCard({ cita, index, authVinculada }: { cita: Cita; index: number; a
                 <>
                   <div className="flex items-center gap-1">
                     <Calendar size={11} className="text-muted-foreground" />
-                    <span className="text-[11px] font-semibold text-muted-foreground">{fh.fecha}</span>
+                    <span className="text-xs font-semibold text-muted-foreground">{fh.fecha}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Clock size={11} className="text-muted-foreground" />
-                    <span className="text-[11px] font-semibold text-muted-foreground">{fh.hora}</span>
+                    <span className="text-xs font-semibold text-muted-foreground">{fh.hora}</span>
                   </div>
                 </>
               ) : (
-                <span className="text-[11px] font-semibold" style={{ color: "#e65100" }}>Sin fecha asignada</span>
+                <span className="text-xs font-semibold" style={{ color: "#e65100" }}>Sin fecha asignada</span>
               )}
               <div className="ml-auto flex items-center gap-1.5">
                 {cita.archivo_url && <FileText size={11} color="#C0546A" />}
@@ -1229,7 +1229,7 @@ function CitaCard({ cita, index, authVinculada }: { cita: Cita; index: number; a
             {cita.acompanante && (
               <div className="flex items-center gap-1 mt-1.5">
                 <User size={10} className="text-muted-foreground" />
-                <span className="text-[10px] text-muted-foreground">{cita.acompanante.nombre}</span>
+                <span className="text-xs text-muted-foreground">{cita.acompanante.nombre}</span>
               </div>
             )}
           </div>
@@ -1261,7 +1261,7 @@ function MedicamentoCard({ med, index, marcarEntregaReclamada }: {
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               {med.archivo_url && <FileText size={11} color="#2E7D6A" />}
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full"
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full"
                 style={!med.activo
                   ? { background: "#f3f4f6", color: "#6b7280" }
                   : porReclamar
@@ -1275,14 +1275,14 @@ function MedicamentoCard({ med, index, marcarEntregaReclamada }: {
           {med.frecuencia && <p className="text-xs text-muted-foreground ml-3.5">{med.frecuencia}</p>}
           {med.activo && med.fecha_limite && <div className="mt-1.5 ml-3.5"><LimiteBadge fecha={med.fecha_limite} /></div>}
           {proxima && !reclamadas && (
-            <p className="text-[11px] font-semibold ml-3.5 mt-1" style={{ color: "#e65100" }}>
+            <p className="text-xs font-semibold ml-3.5 mt-1" style={{ color: "#e65100" }}>
               Entrega {proxima.numero_entrega}: {formatFechaCorta(proxima.fecha_programada!)}
             </p>
           )}
           {med.horas_toma && med.horas_toma.length > 0 && (
             <div className="flex gap-1.5 mt-2 ml-3.5 flex-wrap">
               {med.horas_toma.map(h => (
-                <span key={h} className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: "#B8E2D4", color: "#2E7D6A" }}>{h}</span>
+                <span key={h} className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: "#B8E2D4", color: "#2E7D6A" }}>{h}</span>
               ))}
             </div>
           )}
@@ -1290,7 +1290,7 @@ function MedicamentoCard({ med, index, marcarEntregaReclamada }: {
             <div className="mt-2.5 pt-2.5 border-t border-black/5">
               <div className="flex items-center gap-1.5 mb-2">
                 <Package size={11} className="text-muted-foreground" />
-                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">
+                <span className="text-xs font-bold text-muted-foreground uppercase tracking-wide">
                   Entregas · {reclamadas}/{entregas.length}
                 </span>
               </div>
@@ -1326,10 +1326,10 @@ function MobileCitaCard({ cita, index }: { cita: Cita; index: number }) {
             <div className="flex flex-col gap-0.5 min-w-0">
               <p className="font-bold text-sm leading-snug">{cita.nombre ?? cita.especialidad}</p>
               {cita.nombre && (
-                <span className="text-[10px] font-semibold text-muted-foreground">{cita.especialidad}</span>
+                <span className="text-xs font-semibold text-muted-foreground">{cita.especialidad}</span>
               )}
             </div>
-            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0"
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full shrink-0"
               style={{ background: accentBg, color: accent }}>
               {badgeLabel}
             </span>
@@ -1359,7 +1359,7 @@ function MobileSectionHeader({ label, count, color, bg }: { label: string; count
     <div className="flex items-center gap-2 mt-4 mb-2 first:mt-0">
       <div className="w-2 h-2 rounded-full shrink-0" style={{ background: color }} />
       <span className="text-xs font-bold uppercase tracking-wide" style={{ color }}>{label}</span>
-      <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: bg, color }}>{count}</span>
+      <span className="text-xs font-bold px-1.5 py-0.5 rounded-full" style={{ background: bg, color }}>{count}</span>
       <div className="flex-1 h-px" style={{ background: color + "22" }} />
     </div>
   );
@@ -1437,7 +1437,7 @@ function MobileMedsList({ medicamentos, medsPorReclamar, medsConEntregas, loadin
                 {med.dosis && <p className="text-xs text-muted-foreground">{med.dosis}</p>}
               </div>
             </div>
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0"
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full shrink-0"
               style={!med.activo
                 ? { background: "#f3f4f6", color: "#6b7280" }
                 : porReclamar
@@ -1447,7 +1447,7 @@ function MobileMedsList({ medicamentos, medsPorReclamar, medsConEntregas, loadin
             </span>
           </div>
           {proxima && !reclamadas && (
-            <p className="text-[11px] font-semibold ml-4 mt-1" style={{ color: "#e65100" }}>
+            <p className="text-xs font-semibold ml-4 mt-1" style={{ color: "#e65100" }}>
               Entrega {proxima.numero_entrega}: {formatFechaCorta(proxima.fecha_programada!)}
             </p>
           )}
@@ -1456,7 +1456,7 @@ function MobileMedsList({ medicamentos, medsPorReclamar, medsConEntregas, loadin
           {med.horas_toma && med.horas_toma.length > 0 && (
             <div className="flex gap-1.5 mt-2 ml-4 flex-wrap">
               {med.horas_toma.map(h => (
-                <span key={h} className="text-[11px] font-semibold px-2 py-0.5 rounded-full" style={{ background: "#F2C5CE", color: "#C0546A" }}>{h}</span>
+                <span key={h} className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: "#F2C5CE", color: "#C0546A" }}>{h}</span>
               ))}
             </div>
           )}
@@ -1464,7 +1464,7 @@ function MobileMedsList({ medicamentos, medsPorReclamar, medsConEntregas, loadin
             <div className="mt-3 pt-3 border-t border-border">
               <div className="flex items-center gap-1.5 mb-2">
                 <Package size={12} className="text-muted-foreground" />
-                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wide">
+                <span className="text-xs font-bold text-muted-foreground uppercase tracking-wide">
                   Entregas · {reclamadas}/{entregas.length} reclamadas
                 </span>
               </div>
@@ -1543,11 +1543,11 @@ function ChipEntrega({ entrega, total, onMarcar }: {
       {reclamada
         ? <Check size={11} color={color} strokeWidth={3} />
         : <span className="w-2 h-2 rounded-full shrink-0" style={{ background: color }} />}
-      <span className="text-[11px] font-bold" style={{ color }}>
+      <span className="text-xs font-bold" style={{ color }}>
         {entrega.numero_entrega}/{total} · {fechaTexto}
       </span>
       {!reclamada && (
-        <span className="text-[10px] font-semibold opacity-70" style={{ color }}>
+        <span className="text-xs font-semibold opacity-70" style={{ color }}>
           {vencida ? "Vencida" : "Pendiente"}
         </span>
       )}
@@ -1581,7 +1581,7 @@ function ExamenCard({ examen, index }: { examen: Examen; index: number }) {
           <div className="p-3.5">
             <div className="flex items-start justify-between gap-2">
               <div className="flex-1 min-w-0">
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md"
+                <span className="text-xs font-bold px-1.5 py-0.5 rounded-md"
                   style={{ background: accentBg, color: accentColor }}>
                   {TIPO_LABEL[examen.tipo] ?? examen.tipo}
                 </span>
@@ -1599,24 +1599,24 @@ function ExamenCard({ examen, index }: { examen: Examen; index: number }) {
             {examen.lugar && (
               <div className="flex items-center gap-1 mt-1">
                 <MapPin size={10} className="text-muted-foreground shrink-0" />
-                <span className="text-[11px] text-muted-foreground line-clamp-1">{examen.lugar}</span>
+                <span className="text-xs text-muted-foreground line-clamp-1">{examen.lugar}</span>
               </div>
             )}
             <div className="flex items-center gap-2 mt-2.5 pt-2.5 border-t border-black/5">
               {fechaTexto ? (
                 <div className="flex items-center gap-1">
                   <Calendar size={11} className="text-muted-foreground" />
-                  <span className="text-[11px] font-semibold text-muted-foreground">{fechaTexto}</span>
+                  <span className="text-xs font-semibold text-muted-foreground">{fechaTexto}</span>
                 </div>
               ) : (
-                <span className="text-[11px] font-semibold" style={{ color: "#e65100" }}>Sin fecha asignada</span>
+                <span className="text-xs font-semibold" style={{ color: "#e65100" }}>Sin fecha asignada</span>
               )}
-              <span className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full"
+              <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full"
                 style={{ background: accentBg, color: accentColor }}>
                 {estadoLabel[examen.estado] ?? examen.estado}
               </span>
             </div>
-            {examen.notas && <p className="text-[10px] text-muted-foreground mt-1.5 line-clamp-1">{examen.notas}</p>}
+            {examen.notas && <p className="text-xs text-muted-foreground mt-1.5 line-clamp-1">{examen.notas}</p>}
           </div>
         </div>
       </Link>
@@ -1821,12 +1821,12 @@ function CalendarioView({ citas, examenes, medicamentos, onVerPendientes }: {
 
   const prev = () => {
     const d = new Date(refDate);
-    calView === "semana" ? d.setDate(d.getDate() - 7) : d.setMonth(d.getMonth() - 1);
+    if (calView === "semana") d.setDate(d.getDate() - 7); else d.setMonth(d.getMonth() - 1);
     setRefDate(d);
   };
   const next = () => {
     const d = new Date(refDate);
-    calView === "semana" ? d.setDate(d.getDate() + 7) : d.setMonth(d.getMonth() + 1);
+    if (calView === "semana") d.setDate(d.getDate() + 7); else d.setMonth(d.getMonth() + 1);
     setRefDate(d);
   };
 
@@ -1876,7 +1876,7 @@ function CalendarioView({ citas, examenes, medicamentos, onVerPendientes }: {
             {legendItems.map(l => (
               <div key={l.label} className="flex items-center gap-1.5">
                 <div className="w-2 h-2 rounded-full shrink-0" style={{ background: l.color }} />
-                <span className="text-[11px] font-semibold text-muted-foreground">{l.label}</span>
+                <span className="text-xs font-semibold text-muted-foreground">{l.label}</span>
               </div>
             ))}
           </div>
@@ -1927,7 +1927,7 @@ function CalendarioView({ citas, examenes, medicamentos, onVerPendientes }: {
                 {/* Día header */}
                 <div className="flex flex-col items-center px-1 pt-2.5 pb-2 shrink-0"
                   style={{ borderBottom: `1px solid ${hoy ? "#C0546A22" : "rgba(0,0,0,0.05)"}` }}>
-                  <span className="text-[9px] font-extrabold uppercase tracking-widest mb-1.5"
+                  <span className="text-xs font-extrabold uppercase tracking-widest mb-1.5"
                     style={{ color: hoy ? "#C0546A" : "#9ca3af" }}>
                     {DAYS_ES[i]}
                   </span>
@@ -1962,19 +1962,19 @@ function CalendarioView({ citas, examenes, medicamentos, onVerPendientes }: {
                           style={{ background: st.bg, boxShadow: `0 1px 4px ${st.border}22` }}>
                           <div className="h-[3px] w-full" style={{ background: st.border }} />
                           <div className="px-2 py-1.5">
-                            <p className="text-[11px] font-bold leading-tight line-clamp-2" style={{ color: st.text }}>
+                            <p className="text-xs font-bold leading-tight line-clamp-2" style={{ color: st.text }}>
                               {ev.title}
                             </p>
                             {ev.time && (
                               <div className="flex items-center gap-1 mt-1">
                                 <Clock size={9} style={{ color: st.border }} />
-                                <span className="text-[10px] font-bold" style={{ color: st.border }}>{ev.time}</span>
+                                <span className="text-xs font-bold" style={{ color: st.border }}>{ev.time}</span>
                               </div>
                             )}
                             {ev.sub && (
                               <div className="flex items-center gap-1 mt-0.5">
                                 <MapPin size={8} className="text-muted-foreground" />
-                                <span className="text-[9px] text-muted-foreground truncate">{ev.sub}</span>
+                                <span className="text-xs text-muted-foreground truncate">{ev.sub}</span>
                               </div>
                             )}
                           </div>
@@ -1996,7 +1996,7 @@ function CalendarioView({ citas, examenes, medicamentos, onVerPendientes }: {
           <div className="grid grid-cols-7 mb-2 gap-1">
             {DAYS_ES.map((d, idx) => (
               <div key={d} className="text-center py-1.5">
-                <span className="text-[10px] font-extrabold uppercase tracking-widest"
+                <span className="text-xs font-extrabold uppercase tracking-widest"
                   style={{ color: idx >= 5 ? "#C0546A99" : "#9ca3af" }}>
                   {d}
                 </span>
@@ -2023,14 +2023,14 @@ function CalendarioView({ citas, examenes, medicamentos, onVerPendientes }: {
                     style={hoy
                       ? { background: "#C0546A", color: "white", boxShadow: "0 1px 6px #C0546A44" }
                       : { color: "var(--foreground)" }}>
-                    <span className="text-[11px] font-extrabold">{date.getDate()}</span>
+                    <span className="text-xs font-extrabold">{date.getDate()}</span>
                   </div>
                   <div className="flex flex-col gap-0.5">
                     {dayEvents.slice(0, 3).map(ev => {
                       const st = EV_STYLE[ev.kind];
                       return (
                         <Link key={`${ev.kind}-${ev.id}`} href={ev.href}>
-                          <div className="rounded-md px-1.5 py-[3px] text-[10px] font-bold truncate hover:opacity-80 transition-opacity leading-tight"
+                          <div className="rounded-md px-1.5 py-[3px] text-xs font-bold truncate hover:opacity-80 transition-opacity leading-tight"
                             style={{
                               background: st.bg,
                               color: st.text,
@@ -2042,7 +2042,7 @@ function CalendarioView({ citas, examenes, medicamentos, onVerPendientes }: {
                       );
                     })}
                     {dayEvents.length > 3 && (
-                      <span className="text-[10px] font-bold text-muted-foreground pl-1">
+                      <span className="text-xs font-bold text-muted-foreground pl-1">
                         +{dayEvents.length - 3}
                       </span>
                     )}
@@ -2144,13 +2144,13 @@ function SearchOverlay({
 
           {q && !hayResultados && (
             <div className="py-10 text-center">
-              <p className="text-sm text-muted-foreground">Sin resultados para <span className="font-semibold">"{query}"</span></p>
+              <p className="text-sm text-muted-foreground">Sin resultados para <span className="font-semibold">&quot;{query}&quot;</span></p>
             </div>
           )}
 
           {citasFiltradas.length > 0 && (
             <div className="px-3 pt-3 pb-2">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2 mb-1">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-2 mb-1">
                 Citas · {citasFiltradas.length}
               </p>
               {citasFiltradas.map(c => (
@@ -2167,7 +2167,7 @@ function SearchOverlay({
                       }
                     </div>
                     {c.archivo_url && <FileText size={13} color="#C0546A" className="shrink-0" />}
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0"
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full shrink-0"
                       style={{ background: "#F2C5CE", color: "#C0546A" }}>
                       {c.estado === "por_agendar" ? "Por agendar" : c.estado === "pendiente" ? "Próxima" : c.estado}
                     </span>
@@ -2179,7 +2179,7 @@ function SearchOverlay({
 
           {medsFiltrados.length > 0 && (
             <div className="px-3 pt-2 pb-2">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2 mb-1">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-2 mb-1">
                 Medicamentos · {medsFiltrados.length}
               </p>
               {medsFiltrados.map(m => (
@@ -2193,7 +2193,7 @@ function SearchOverlay({
                       {m.dosis && <p className="text-xs text-muted-foreground truncate">{m.dosis}</p>}
                     </div>
                     {m.archivo_url && <FileText size={13} color="#2E7D6A" className="shrink-0" />}
-                    <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0",
+                    <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full shrink-0",
                       m.activo ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-500")}>
                       {m.activo ? "Activo" : "Inactivo"}
                     </span>
@@ -2205,7 +2205,7 @@ function SearchOverlay({
 
           {exFiltrados.length > 0 && (
             <div className="px-3 pt-2 pb-3">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2 mb-1">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-2 mb-1">
                 Exámenes y procedimientos · {exFiltrados.length}
               </p>
               {exFiltrados.map(e => (
@@ -2221,7 +2221,7 @@ function SearchOverlay({
                       </p>
                     </div>
                     {(e.archivo_orden_url || e.archivo_resultado_url) && <FileText size={13} color="#9B8EC4" className="shrink-0" />}
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0"
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full shrink-0"
                       style={{ background: "#EDE9F7", color: "#9B8EC4" }}>
                       {e.estado === "en_proceso" ? "En proceso" : e.estado.charAt(0).toUpperCase() + e.estado.slice(1)}
                     </span>
@@ -2268,19 +2268,19 @@ function AutorizacionCard({ auth, index }: { auth: AutorizacionEPS; index: numbe
         <div className="p-3.5">
           <div className="flex items-start justify-between gap-2">
             <p className="font-bold text-sm text-foreground leading-tight">{auth.descripcion}</p>
-            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 whitespace-nowrap"
+            <span className="text-xs font-bold px-1.5 py-0.5 rounded-full shrink-0 whitespace-nowrap"
               style={{ background: semBg, color: semColor }}>
               {dias > 0 ? `${dias}d` : "Vencida"}
             </span>
           </div>
-          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md mt-1 inline-block"
+          <span className="text-xs font-semibold px-1.5 py-0.5 rounded-md mt-1 inline-block"
             style={{ background: "#F2C5CE", color: "#C0546A" }}>
             {TIPO_AUTH_LABEL[auth.tipo] ?? auth.tipo}
           </span>
           {(auth.cita || auth.examen) && (
             <div className="flex items-center gap-1 mt-1.5">
               <Shield size={9} color="#9B8EC4" />
-              <span className="text-[10px] font-semibold" style={{ color: "#9B8EC4" }}>
+              <span className="text-xs font-semibold" style={{ color: "#9B8EC4" }}>
                 {auth.cita ? auth.cita.especialidad : auth.examen?.nombre}
               </span>
             </div>
@@ -2288,13 +2288,13 @@ function AutorizacionCard({ auth, index }: { auth: AutorizacionEPS; index: numbe
           {auth.fecha_envio_eps && (
             <div className="flex items-center gap-1 mt-2 pt-2 border-t border-black/5">
               <Clock size={10} className="text-muted-foreground" />
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 Enviada {new Date(auth.fecha_envio_eps + "T12:00:00").toLocaleDateString("es-CO", { day: "numeric", month: "short" })}
               </span>
             </div>
           )}
           {auth.numero_autorizacion && (
-            <p className="text-[10px] font-bold mt-1" style={{ color: "#2e7d32" }}>N° {auth.numero_autorizacion}</p>
+            <p className="text-xs font-bold mt-1" style={{ color: "#2e7d32" }}>N° {auth.numero_autorizacion}</p>
           )}
         </div>
       </Link>

@@ -191,7 +191,8 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPw(p => !p)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+                    aria-label={showPw ? "Ocultar contraseña" : "Mostrar contraseña"}
+                    className="absolute right-0 top-1/2 -translate-y-1/2 w-12 h-12 flex items-center justify-center text-muted-foreground"
                   >
                     {showPw ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
@@ -211,8 +212,8 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={!email || !password || loading}
-                className="w-full h-14 rounded-2xl font-bold text-base text-white transition-all active:scale-[0.97] disabled:opacity-50 flex items-center justify-center gap-2 mt-2"
-                style={{ background: "#9B8EC4" }}
+                className="w-full h-14 rounded-2xl font-bold text-base text-white transition-all active:scale-[0.97] disabled:opacity-60 flex items-center justify-center gap-2 mt-2"
+                style={{ background: "#7A6BAE" }}
               >
                 {loading
                   ? <><span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" /> Entrando...</>
@@ -248,7 +249,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => { setView("forgot"); setError(""); setForgotEmail(email); }}
-                className="text-sm text-muted-foreground text-center mt-1 hover:text-foreground transition-colors"
+                className="text-sm text-muted-foreground text-center min-h-11 px-3 hover:text-foreground transition-colors"
               >
                 ¿Olvidaste tu contraseña?
               </button>
@@ -312,8 +313,8 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={!forgotEmail || loading}
-                className="w-full h-14 rounded-2xl font-bold text-base text-white transition-all active:scale-[0.97] disabled:opacity-50 flex items-center justify-center gap-2 mt-2"
-                style={{ background: "#9B8EC4" }}
+                className="w-full h-14 rounded-2xl font-bold text-base text-white transition-all active:scale-[0.97] disabled:opacity-60 flex items-center justify-center gap-2 mt-2"
+                style={{ background: "#7A6BAE" }}
               >
                 {loading
                   ? <><span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" /> Enviando...</>

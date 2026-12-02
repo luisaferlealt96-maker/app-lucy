@@ -159,6 +159,17 @@ web/
 
 ---
 
+## Revisión UX/UI (2026-12-02)
+
+Hecho: fecha/hora de cita se guardan por separado y en hora local; avisos de error al guardar; kanban pide fecha/confirmación al arrastrar; editor único "Fecha y hora"; login con mejor contraste y botones táctiles; textos mínimos de 12px; confirmación propia al eliminar autorización; lint limpio salvo lo de abajo.
+
+Pendiente de esa revisión:
+- [ ] 23 errores de lint `react-hooks/set-state-in-effect` (cargas de datos en useEffect; migrar a un patrón de datos)
+- [ ] ~800 colores hex escritos directo en componentes → pasar a tokens CSS
+- [ ] Dividir páginas enormes (`salud/page.tsx` 2240 líneas, `cita/[id]` ~1250)
+- [ ] Revisar errores de escritura en exámenes, medicamentos, autorizaciones y configuración (solo citas lo hace hoy)
+- [ ] Revisión visual de pantallas internas a 375px con sesión real (no se pudo sin `.env.local`)
+
 ## Pendientes conocidos
 
 - [x] Migraciones 003 y 004 aplicadas en Supabase; Edge Function `notificar-citas` redesplegada (2026-10-24)

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Home, Heart, LogOut, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -15,7 +15,6 @@ const navItems = [
 
 export function Sidebar() {
   const pathname = usePathname();
-  const router = useRouter();
   const [yo, setYo] = useState<MiembroFamilia | null>(null);
 
   useEffect(() => {
@@ -53,7 +52,7 @@ export function Sidebar() {
           </div>
           <div>
             <p className="text-sm font-extrabold text-foreground leading-tight">App Lucy</p>
-            <p className="text-[11px] text-muted-foreground font-medium">Panel familiar</p>
+            <p className="text-xs text-muted-foreground font-medium">Panel familiar</p>
           </div>
         </div>
       </div>
@@ -107,7 +106,7 @@ export function Sidebar() {
           </div>
           <div className="min-w-0">
             <p className="text-xs font-bold text-foreground truncate">{yo?.nombre ?? "—"}</p>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {yo?.rol === "admin" ? "Administradora" : yo?.rol === "abuela" ? "Vista especial" : "Familiar"}
             </p>
           </div>

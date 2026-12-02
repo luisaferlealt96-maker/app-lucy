@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -68,7 +68,7 @@ function NuevaCitaContent() {
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const notasMode = useRef<"texto" | "voz">("texto");
+  const [notasMode, setNotasMode] = useState<"texto" | "voz">("texto");
   const [otraEsp, setOtraEsp] = useState(false);
 
   // Autorización EPS
@@ -396,7 +396,7 @@ function NuevaCitaContent() {
                       href={mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-lg"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-lg"
                       style={{ background: "#E8F5E9", color: "#2e7d32" }}
                     >
                       <ExternalLink size={11} />
@@ -473,12 +473,12 @@ function NuevaCitaContent() {
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold text-foreground uppercase tracking-wide">Notas (opcional)</label>
-            <div className="flex rounded-lg overflow-hidden border border-border text-[11px] font-semibold">
+            <div className="flex rounded-lg overflow-hidden border border-border text-xs font-semibold">
               <button
                 type="button"
-                onClick={() => { notasMode.current = "texto"; setAudioBlob(null); }}
+                onClick={() => { setNotasMode("texto"); setAudioBlob(null); }}
                 className="px-2.5 py-1 transition-colors"
-                style={notasMode.current === "texto"
+                style={notasMode === "texto"
                   ? { background: "#9B8EC4", color: "#fff" }
                   : { background: "transparent", color: "var(--muted-foreground)" }}
               >
@@ -486,9 +486,9 @@ function NuevaCitaContent() {
               </button>
               <button
                 type="button"
-                onClick={() => { notasMode.current = "voz"; set("notas_pre", ""); }}
+                onClick={() => { setNotasMode("voz"); set("notas_pre", ""); }}
                 className="px-2.5 py-1 transition-colors"
-                style={notasMode.current === "voz"
+                style={notasMode === "voz"
                   ? { background: "#9B8EC4", color: "#fff" }
                   : { background: "transparent", color: "var(--muted-foreground)" }}
               >
@@ -496,7 +496,7 @@ function NuevaCitaContent() {
               </button>
             </div>
           </div>
-          {notasMode.current === "texto" ? (
+          {notasMode === "texto" ? (
             <Textarea
               placeholder="Síntomas, preguntas para el médico, preparación, qué procedimientos faltan..."
               value={form.notas_pre}

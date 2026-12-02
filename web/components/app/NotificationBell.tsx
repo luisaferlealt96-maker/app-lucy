@@ -157,7 +157,7 @@ export function NotificationBell() {
                         {n.mensaje && (
                           <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{n.mensaje}</p>
                         )}
-                        <p className="text-[11px] text-muted-foreground/70 mt-1">{tiempoRelativo(n.created_at)}</p>
+                        <p className="text-xs text-muted-foreground/70 mt-1">{tiempoRelativo(n.created_at)}</p>
                       </div>
                       {!n.leida && (
                         <span className="w-2 h-2 rounded-full bg-red-500 shrink-0 mt-1.5" />

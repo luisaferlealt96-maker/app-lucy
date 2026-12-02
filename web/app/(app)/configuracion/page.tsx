@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
-  Settings, User, Phone, Check, X, Plus, Pencil, Shield,
+  Settings, Phone, Check, X, Plus, Pencil,
   ChevronRight, UserCheck, UserX, Mail, Send, Link2, Link2Off, LogOut, Trash2, AlertTriangle,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -143,7 +143,7 @@ export default function ConfiguracionPage() {
       }
       setInvitado(true);
       await cargar();
-    } catch (e) {
+    } catch {
       setInviteError("Error de conexión, intenta de nuevo");
     } finally {
       setInvitando(false);
@@ -284,30 +284,30 @@ export default function ConfiguracionPage() {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-bold text-foreground">{m.nombre}</p>
                       <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                        <span className="text-[11px] font-semibold" style={{ color: rc.color }}>
+                        <span className="text-xs font-semibold" style={{ color: rc.color }}>
                           {ROL_LABELS[m.rol].label}
                         </span>
                         {/* Estado de vinculación */}
                         {vinculado ? (
-                          <span className="flex items-center gap-0.5 text-[11px] font-semibold text-emerald-600">
+                          <span className="flex items-center gap-0.5 text-xs font-semibold text-emerald-600">
                             <Link2 size={10} strokeWidth={2.5} /> Vinculado
                           </span>
                         ) : m.email ? (
-                          <span className="flex items-center gap-0.5 text-[11px] font-semibold text-amber-500">
+                          <span className="flex items-center gap-0.5 text-xs font-semibold text-amber-500">
                             <Mail size={10} strokeWidth={2.5} /> Invitación pendiente
                           </span>
                         ) : (
-                          <span className="flex items-center gap-0.5 text-[11px] text-muted-foreground">
+                          <span className="flex items-center gap-0.5 text-xs text-muted-foreground">
                             <Link2Off size={10} /> Sin cuenta
                           </span>
                         )}
                         {(m.apoyos ?? []).length > 0 && (
-                          <span className="text-[11px] font-semibold text-muted-foreground">
+                          <span className="text-xs font-semibold text-muted-foreground">
                             Apoyo: {(m.apoyos ?? []).map(id => miembros.find(o => o.id === id)?.nombre.split(" ")[0]).filter(Boolean).join(", ")}
                           </span>
                         )}
                         {!m.activo && (
-                          <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-400">
+                          <span className="text-xs font-bold px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-400">
                             Inactivo
                           </span>
                         )}
@@ -356,7 +356,7 @@ export default function ConfiguracionPage() {
                     <Link2 size={15} className="text-emerald-600 shrink-0" />
                     <div>
                       <p className="text-xs font-bold text-emerald-700">Cuenta vinculada</p>
-                      <p className="text-[11px] text-emerald-600">Ya puede iniciar sesión en la app</p>
+                      <p className="text-xs text-emerald-600">Ya puede iniciar sesión en la app</p>
                     </div>
                   </>
                 ) : (
@@ -364,7 +364,7 @@ export default function ConfiguracionPage() {
                     <Link2Off size={15} className="text-muted-foreground shrink-0" />
                     <div>
                       <p className="text-xs font-bold text-foreground">Sin cuenta todavía</p>
-                      <p className="text-[11px] text-muted-foreground">Agrega su correo y envíale una invitación</p>
+                      <p className="text-xs text-muted-foreground">Agrega su correo y envíale una invitación</p>
                     </div>
                   </>
                 )}

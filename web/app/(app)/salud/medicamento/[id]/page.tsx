@@ -283,7 +283,7 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
       <div className="max-w-5xl mx-auto px-4">
         {/* Title block */}
         <div className="pt-5 pb-2">
-          <p className="text-[11px] font-bold tracking-widest uppercase mb-1 flex items-center gap-1.5" style={{ color: ACCENT }}>
+          <p className="text-xs font-bold tracking-widest uppercase mb-1 flex items-center gap-1.5" style={{ color: ACCENT }}>
             <Pill size={12} strokeWidth={2.5} />MEDICAMENTO
           </p>
           {editingField === "nombre" ? (
@@ -335,7 +335,7 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
 
           {/* Properties card */}
           <div className="bg-card rounded-xl border border-border p-4">
-            <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2">Detalles</p>
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Detalles</p>
             <div className="-mx-1 flex flex-col divide-y divide-border">
 
               {/* Dosis */}
@@ -487,7 +487,7 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
             <div className="bg-card border border-border rounded-xl p-4">
               <div className="flex items-center gap-2 mb-3">
                 <Package size={14} className="text-muted-foreground" />
-                <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   Entregas · {reclamadas}/{entregas.length} reclamadas
                 </p>
               </div>
@@ -514,7 +514,7 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
                           <p className="text-xs font-bold" style={{ color }}>
                             Entrega {entrega.numero_entrega} de {entregas.length}
                           </p>
-                          <p className="text-[11px] text-muted-foreground">
+                          <p className="text-xs text-muted-foreground">
                             {reclamada ? `Reclamada el ${fechaTexto}` : vencida ? `Vencida · ${fechaTexto}` : fechaTexto}
                           </p>
                         </div>
@@ -541,12 +541,12 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
                               <>
                                 <button
                                   onClick={() => setConfirmDeshacerId(null)}
-                                  className="text-[11px] font-semibold text-muted-foreground px-2 py-1 rounded-lg hover:bg-black/5 transition-colors">
+                                  className="text-xs font-semibold text-muted-foreground px-2 py-1 rounded-lg hover:bg-black/5 transition-colors">
                                   No
                                 </button>
                                 <button
                                   onClick={() => deshacerEntrega(entrega.id)}
-                                  className="text-[11px] font-bold px-2.5 py-1 rounded-lg text-white transition-all active:scale-95"
+                                  className="text-xs font-bold px-2.5 py-1 rounded-lg text-white transition-all active:scale-95"
                                   style={{ background: "#e65100" }}>
                                   Sí, deshacer
                                 </button>
@@ -611,7 +611,7 @@ export default function MedicamentoDetailPage({ params }: { params: Promise<{ id
 
           {/* Fórmula / receta */}
           <div className="bg-card border border-border rounded-xl p-4">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-2">Fórmula médica</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">Fórmula médica</p>
             {med.archivo_url ? (
               <div className="rounded-xl border p-3 flex items-center gap-3"
                 style={{ borderColor: `${ACCENT}30`, background: "#F0FAF7" }}>

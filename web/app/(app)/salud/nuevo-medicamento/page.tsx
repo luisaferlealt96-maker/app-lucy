@@ -314,7 +314,7 @@ function NuevoMedicamentoContent() {
                   {i + 1}
                 </div>
                 <div className="flex-1">
-                  <label className="text-[11px] font-semibold text-muted-foreground">
+                  <label className="text-xs font-semibold text-muted-foreground">
                     Entrega {i + 1} de {form.total_entregas} — fecha programada
                   </label>
                   <DatePicker

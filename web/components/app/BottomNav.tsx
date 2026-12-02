@@ -35,7 +35,7 @@ export function BottomNav() {
                 strokeWidth={isActive ? 2.5 : 1.8}
                 className="transition-transform duration-200"
               />
-              <span className="text-[11px] font-semibold">{label}</span>
+              <span className="text-xs font-semibold">{label}</span>
             </Link>
           );
         })}

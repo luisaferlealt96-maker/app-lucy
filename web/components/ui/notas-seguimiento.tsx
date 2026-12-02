@@ -146,13 +146,13 @@ export function NotasSeguimiento({
               style={{ background: accentBg + "66" }}
             >
               <div className="flex items-start justify-between gap-2">
-                <p className="text-[10px] font-semibold text-muted-foreground">
+                <p className="text-xs font-semibold text-muted-foreground">
                   {formatTimestamp(nota.fecha_nota)}
                 </p>
                 {editandoId !== nota.id && (
                   <button
                     onClick={() => { setEditandoId(nota.id); setEditTexto(nota.contenido); }}
-                    className="flex items-center gap-0.5 text-[10px] font-semibold shrink-0"
+                    className="flex items-center gap-0.5 text-xs font-semibold shrink-0"
                     style={{ color: accentColor }}
                   >
                     <Edit3 size={11} />

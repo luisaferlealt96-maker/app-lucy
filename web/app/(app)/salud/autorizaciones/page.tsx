@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "motion/react";
 import {
-  ArrowLeft, Shield, Plus, Calendar, Clock, Check, X, AlertTriangle, Building2, Phone,
+  ArrowLeft, Shield, Plus, Calendar, Clock, Check, X, Building2, Phone,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -66,6 +66,8 @@ export default function AutorizacionesPage() {
   const [selected, setSelected] = useState<AutorizacionEPS | null>(null);
   const [saving, setSaving]     = useState(false);
   const [saved, setSaved]       = useState(false);
+  const [confirmandoEliminar, setConfirmandoEliminar] = useState(false);
+  const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
   const [editForm, setEditForm] = useState({
     estado: "", fecha_envio_eps: "", numero_autorizacion: "", fecha_autorizacion: "",
     nombre_prestador: "", telefono_prestador: "", notas: "",
@@ -85,6 +87,8 @@ export default function AutorizacionesPage() {
 
   const abrirEditar = (a: AutorizacionEPS) => {
     setSelected(a);
+    setConfirmandoEliminar(false);
+    setErrorEliminar(null);
     setSaved(false);
     setEditForm({
       estado:               a.estado,
@@ -128,9 +132,15 @@ export default function AutorizacionesPage() {
   };
 
   const eliminar = async (id: string) => {
-    if (!confirm("¿Eliminar esta autorización?")) return;
     const supabase = createClient();
-    await supabase.from("autorizaciones_eps").delete().eq("id", id);
+    const { error } = await supabase.from("autorizaciones_eps").delete().eq("id", id);
+    if (error) {
+      console.error("Eliminar autorización:", error);
+      setConfirmandoEliminar(false);
+      setErrorEliminar("No se pudo eliminar. Inténtalo de nuevo.");
+      return;
+    }
+    setConfirmandoEliminar(false);
     setSelected(null);
     cargar();
   };
@@ -184,11 +194,11 @@ export default function AutorizacionesPage() {
             {COLUMNS.map(col => (
               <TabsTrigger
                 key={col.id} value={col.id}
-                className="flex-1 rounded-lg text-[11px] font-semibold data-[state=active]:bg-card data-[state=active]:shadow-sm"
+                className="flex-1 rounded-lg text-xs font-semibold data-[state=active]:bg-card data-[state=active]:shadow-sm"
               >
                 {col.label}
                 <span
-                  className="ml-1 text-[10px] font-bold px-1.5 rounded-full"
+                  className="ml-1 text-xs font-bold px-1.5 rounded-full"
                   style={{ background: col.bg, color: col.color }}
                 >
                   {grupos[col.id].length}
@@ -215,7 +225,7 @@ export default function AutorizacionesPage() {
               <div className="w-2.5 h-2.5 rounded-full" style={{ background: col.color }} />
               <span className="text-sm font-bold text-foreground">{col.label}</span>
               <span
-                className="text-[11px] font-bold px-1.5 py-0.5 rounded-full"
+                className="text-xs font-bold px-1.5 py-0.5 rounded-full"
                 style={{ background: col.bg, color: col.color }}
               >
                 {grupos[col.id].length}
@@ -362,9 +372,33 @@ export default function AutorizacionesPage() {
               />
             </div>
 
+            {errorEliminar && (
+              <p role="alert" className="text-sm font-semibold text-center" style={{ color: "#c62828" }}>{errorEliminar}</p>
+            )}
+            {confirmandoEliminar ? (
+              <div className="rounded-xl border-2 p-3 flex flex-col gap-2" style={{ borderColor: "#c62828", background: "#FFF0F0" }}>
+                <p className="text-sm font-bold text-center" style={{ color: "#c62828" }}>¿Eliminar esta autorización?</p>
+                <p className="text-xs text-center text-muted-foreground">Esta acción no se puede deshacer.</p>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setConfirmandoEliminar(false)}
+                    className="flex-1 h-11 rounded-xl border border-border bg-card text-sm font-semibold text-muted-foreground"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    onClick={() => eliminar(selected.id)}
+                    className="flex-1 h-11 rounded-xl text-sm font-bold text-white"
+                    style={{ background: "#c62828" }}
+                  >
+                    Sí, eliminar
+                  </button>
+                </div>
+              </div>
+            ) : (
             <div className="flex gap-2">
               <button
-                onClick={() => eliminar(selected.id)}
+                onClick={() => { setErrorEliminar(null); setConfirmandoEliminar(true); }}
                 className="px-3 h-11 rounded-xl border border-border text-sm font-semibold text-destructive hover:bg-destructive/10 transition-colors"
               >
                 Eliminar
@@ -384,6 +418,7 @@ export default function AutorizacionesPage() {
                 {saved ? <><Check size={15} /> Guardado</> : saving ? "Guardando…" : <><Check size={15} /> Guardar</>}
               </button>
             </div>
+            )}
           </motion.div>
         </div>
       )}
@@ -450,7 +485,7 @@ function AutorizacionCard({ a, index, onEdit }: {
             <div className="flex items-start justify-between gap-2">
               <p className="font-bold text-sm text-foreground leading-tight">{a.descripcion}</p>
               <span
-                className="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 border"
+                className="text-xs font-bold px-2 py-0.5 rounded-full shrink-0 border"
                 style={{ background: sem.bg, color: sem.color, borderColor: sem.border }}
               >
                 {sem.label}
@@ -459,12 +494,12 @@ function AutorizacionCard({ a, index, onEdit }: {
 
             <div className="flex items-center gap-2 mt-2">
               <span
-                className="text-[11px] font-semibold px-2 py-0.5 rounded-md"
+                className="text-xs font-semibold px-2 py-0.5 rounded-md"
                 style={{ background: "#F2C5CE", color: "#C0546A" }}
               >
                 {TIPO_LABEL[a.tipo] ?? a.tipo}
               </span>
-              <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+              <span className="text-xs text-muted-foreground flex items-center gap-1">
                 <Calendar size={10} />
                 {new Date(a.fecha_orden + "T12:00:00").toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" })}
               </span>

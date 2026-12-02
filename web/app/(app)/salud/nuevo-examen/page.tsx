@@ -381,7 +381,7 @@ function NuevoExamenContent() {
                       href={`https://maps.google.com/?q=${encodeURIComponent(form.lugar)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-lg"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-lg"
                       style={{ background: "#E8F5E9", color: "#2e7d32" }}
                     >
                       <ExternalLink size={11} />
