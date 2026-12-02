@@ -259,7 +259,7 @@ export default function SaludPage() {
             </TabsContent>
             <TabsContent value="examenes">
               <div className="flex items-center justify-between mb-3">
-                <p className="text-xs text-muted-foreground">{loading ? "…" : `${examenesFiltrados.length} pendiente${examenesFiltrados.length !== 1 ? "s" : ""}`}</p>
+                <p className="text-xs text-muted-foreground">{loading ? "…" : `${examenesFiltrados.filter(e => e.estado !== "listo").length} pendiente${examenesFiltrados.filter(e => e.estado !== "listo").length !== 1 ? "s" : ""}`}</p>
                 <div className="flex items-center gap-2">
                   {currentMiembroId && (
                     <button
@@ -280,8 +280,19 @@ export default function SaludPage() {
               ) : examenesFiltrados.length === 0 ? (
                 <EmptyState icon={FlaskConical} texto={filtrarMis ? "Sin procedimientos asignados a ti" : "Sin procedimientos registrados"} href={nuevoExHref} cta="Agregar" />
               ) : (
-                <div className="flex flex-col gap-3">
-                  {examenesFiltrados.map((ex, i) => <ExamenCard key={ex.id} examen={ex} index={i} />)}
+                <div className="flex flex-col">
+                  {([
+                    { label: "Por agendar", color: "#e65100", bg: "#FFF3E0", items: examenesFiltrados.filter(e => !e.fecha_solicitud && e.estado !== "listo") },
+                    { label: "Programados", color: "#9B8EC4", bg: "#EDE9F7", items: examenesFiltrados.filter(e => !!e.fecha_solicitud && e.estado !== "listo") },
+                    { label: "Realizados",  color: "#2e7d32", bg: "#E8F5E9", items: examenesFiltrados.filter(e => e.estado === "listo") },
+                  ]).filter(g => g.items.length > 0).map(g => (
+                    <div key={g.label}>
+                      <MobileSectionHeader label={g.label} count={g.items.length} color={g.color} bg={g.bg} />
+                      <div className="flex flex-col gap-3">
+                        {g.items.map((ex, i) => <ExamenCard key={ex.id} examen={ex} index={i} />)}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </TabsContent>
@@ -1172,8 +1183,11 @@ function StatChip({ label, value, color, bg }: { label: string; value: string; c
 
 function CitaCard({ cita, index, authVinculada }: { cita: Cita; index: number; authVinculada?: AutorizacionEPS }) {
   const porAgendar = cita.estado === "por_agendar";
-  const accentColor = porAgendar ? "#e65100" : "#C0546A";
-  const accentBg    = porAgendar ? "#FFF3E0" : "#F2C5CE";
+  const completada = cita.estado === "completada";
+  const cancelada  = cita.estado === "cancelada";
+  const accentColor = porAgendar ? "#e65100" : completada ? "#2e7d32" : cancelada ? "#757575" : "#C0546A";
+  const accentBg    = porAgendar ? "#FFF3E0" : completada ? "#E8F5E9" : cancelada ? "#F5F5F5" : "#F2C5CE";
+  const estadoLabel = porAgendar ? "⏳ Por agendar" : completada ? "✓ Completada" : cancelada ? "Cancelada" : "Próxima";
   const fh = cita.fecha_hora ? formatFechaHora(cita.fecha_hora) : null;
   return (
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.04 }}>
@@ -1192,7 +1206,7 @@ function CitaCard({ cita, index, authVinculada }: { cita: Cita; index: number; a
               </div>
               <span className="text-xs font-bold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap"
                 style={{ background: accentBg, color: accentColor }}>
-                {porAgendar ? "⏳ Por agendar" : "Próxima"}
+                {estadoLabel}
               </span>
             </div>
             {cita.medico && <p className="text-xs text-muted-foreground mt-0.5">{cita.medico}</p>}
@@ -1564,13 +1578,14 @@ const TIPO_LABEL: Record<string, string> = {
 };
 
 function ExamenCard({ examen, index }: { examen: Examen; index: number }) {
-  const porAgendar  = !examen.fecha_solicitud;
-  const accentColor = porAgendar ? "#e65100" : "#9B8EC4";
-  const accentBg    = porAgendar ? "#FFF3E0" : "#EDE9F7";
+  const realizado   = examen.estado === "listo";
+  const porAgendar  = !examen.fecha_solicitud && !realizado;
+  const accentColor = realizado ? "#2e7d32" : porAgendar ? "#e65100" : "#9B8EC4";
+  const accentBg    = realizado ? "#E8F5E9" : porAgendar ? "#FFF3E0" : "#EDE9F7";
   const fechaTexto  = examen.fecha_solicitud
     ? new Date(examen.fecha_solicitud + "T12:00:00").toLocaleDateString("es-CO", { day: "numeric", month: "short" })
     : null;
-  const estadoLabel: Record<string, string> = { pendiente: "Programado", listo: "Realizado" };
+  const estadoLabel = realizado ? "Realizado" : porAgendar ? "Por agendar" : "Programado";
   const tieneArchivos = !!(examen.archivo_orden_url || examen.archivo_resultado_url);
 
   return (
@@ -1608,12 +1623,12 @@ function ExamenCard({ examen, index }: { examen: Examen; index: number }) {
                   <Calendar size={11} className="text-muted-foreground" />
                   <span className="text-xs font-semibold text-muted-foreground">{fechaTexto}</span>
                 </div>
-              ) : (
+              ) : porAgendar ? (
                 <span className="text-xs font-semibold" style={{ color: "#e65100" }}>Sin fecha asignada</span>
-              )}
+              ) : null}
               <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full"
                 style={{ background: accentBg, color: accentColor }}>
-                {estadoLabel[examen.estado] ?? examen.estado}
+                {estadoLabel}
               </span>
             </div>
             {examen.notas && <p className="text-xs text-muted-foreground mt-1.5 line-clamp-1">{examen.notas}</p>}

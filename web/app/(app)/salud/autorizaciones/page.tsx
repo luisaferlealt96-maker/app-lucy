@@ -64,6 +64,7 @@ export default function AutorizacionesPage() {
   const [items, setItems]       = useState<AutorizacionEPS[]>([]);
   const [loading, setLoading]   = useState(true);
   const [selected, setSelected] = useState<AutorizacionEPS | null>(null);
+  const [tabElegida, setTabElegida] = useState<string | null>(null);
   const [saving, setSaving]     = useState(false);
   const [saved, setSaved]       = useState(false);
   const [confirmandoEliminar, setConfirmandoEliminar] = useState(false);
@@ -153,6 +154,10 @@ export default function AutorizacionesPage() {
 
   const pendientes = grupos.sin_gestionar.length + grupos.en_tramite.length;
 
+  // Abre en la primera pestaña que tenga algo (a menos que la persona elija otra)
+  const primeraConContenido = COLUMNS.find(c => grupos[c.id].length > 0)?.id ?? "sin_gestionar";
+  const tabActiva = tabElegida ?? primeraConContenido;
+
   return (
     <div className="min-h-dvh bg-background pb-32">
 
@@ -189,7 +194,7 @@ export default function AutorizacionesPage() {
 
       {/* ─── MOBILE — tabs ─── */}
       <div className="lg:hidden px-4 pt-4">
-        <Tabs defaultValue="sin_gestionar">
+        <Tabs value={tabActiva} onValueChange={(v) => setTabElegida(String(v))}>
           <TabsList className="w-full bg-secondary rounded-xl mb-4 h-10">
             {COLUMNS.map(col => (
               <TabsTrigger
