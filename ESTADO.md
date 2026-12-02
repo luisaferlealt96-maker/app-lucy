@@ -168,7 +168,7 @@ Pendiente de esa revisión:
 - [ ] ~800 colores hex escritos directo en componentes → pasar a tokens CSS
 - [ ] Dividir páginas enormes (`salud/page.tsx` 2240 líneas, `cita/[id]` ~1250)
 - [x] Avisos de error en escrituras de exámenes, medicamentos, autorizaciones, perfil y kanban (componente `aviso-error.tsx`); quedan sin revisar notificaciones y notas de seguimiento
-- [ ] Revisión visual de pantallas internas a 375px con sesión real (no se pudo sin `.env.local`)
+- [x] Revisión visual a 375px con sesión real hecha en la app en vivo (2026-12-02); etiquetas de estado, exámenes agrupados y autorizaciones corregidos
 
 ## Pendientes conocidos
 
